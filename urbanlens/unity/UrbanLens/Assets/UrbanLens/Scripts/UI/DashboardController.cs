@@ -282,7 +282,10 @@ namespace UrbanLens.UI
             "- Water precision is 0.489 against WorldCover, so many predicted water pixels disagree with the reference. Treat water classifier totals with caution.\n" +
             "- Terrain is the Copernicus GLO-30 surface model (30 m, includes buildings and canopy), shown with vertical exaggeration.\n" +
             "- 3D buildings are Overture Maps footprints. Per-building heights are illustrative (GHSL 100 m neighbourhood averages). " +
-            "Buildings hidden in 2018 are those not on a 2018 built-up pixel of this project's classification, not dated observations.";
+            "Buildings hidden in 2018 are those not on a 2018 built-up pixel of this project's classification, not dated observations.\n" +
+            "- Presentation detail is illustrative, not observed: facades and rooftops, ground and road surface texture, tree species, " +
+            "shrubs, wind, water ripples, the cut-section geology and the studio setting. Colour comes only from Sentinel-2; " +
+            "tree, shrub and water placement follow this project's NDVI and classification. The scale bar and north arrow are true.";
 
         private string BuildTerrainNote()
         {

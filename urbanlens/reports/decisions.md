@@ -5,6 +5,33 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3 review (3.10): what is data and what is illustrative
+
+Phase 3 changed presentation only. No analysis result, mask, statistic or accuracy figure was changed.
+The before/after sheet is `reports/phase3_lookdev/p3_00_baseline_vs_p3_final.jpg`. The terrain map check is unchanged from 3.2: ΔE76 3.58, chroma 1.035, hue −4.1°.
+
+| Element | Data (observed or derived) | Illustrative (presentation only) | Entry |
+|---|---|---|---|
+| Ground colour | Sentinel-2 L2A true colour, per year | luminance-only detail texture near the camera (mean 1, fades with distance) | 3.4 |
+| Terrain | Copernicus GLO-30 DSM | vertical exaggeration (slider; dashboard shows the value) | Phase 2 |
+| Buildings | Overture footprints; GHSL neighbourhood heights; 2018 hiding rule from the classification | facades, palette, windows, parapets, stair rooms, water tanks, roof sheets | 3.3 |
+| Roads and rail | Overture/OSM centrelines and classes | nominal widths, asphalt shades, markings, kerbs, ballast and sleepers | 3.5 |
+| Trees | density per 10 m pixel from NDVI, per year | position within the pixel, species mix (Jacaranda / island tree / coconut palm), scale, wind | Phase 2, 3.6 |
+| Shrubs | density from NDVI (scrub band), per year | the model (clumped Poly Haven shrub_04), size, position within the pixel | 3.6 |
+| Water | extent from the project's water class, per year; level from the DEM; colour from Sentinel-2 | ripples (exaggerated wavelength), reflections | 3.7 |
+| Plinth and walls | — | ebonised base; cut-section geology (generic Bengaluru profile, exaggerated) | 3.8 |
+| Map furniture | scale bar (true length); north arrow (true north, 0.56° from grid); nameplate text | brass and engraving styling | 3.8 |
+| Setting | — | studio HDRI, table, lighting, grading, tilt-shift depth of field | 3.1–3.2 |
+
+- **Assets and licences:** every third-party asset is CC0, CC-BY 4.0 (one coconut palm, credited) or SIL OFL (fonts baked into textures). They are listed in `Assets/ThirdParty/CREDITS.md`.
+- **Render tiers:** Laptop meets the plan's frame-rate targets (3.9). College settings are ready; the 4K captures and the cinematic are pending the college GPU session (`reports/college_session_checklist.md`).
+- **Open items, for later phases:**
+  - Tabletop props were skipped (optional).
+  - No SSR or planar water reflections.
+  - Island-tree impostor mirroring at the LOD switch was not checked in close-up.
+  - Overlays (holographic layers) were kept off during Phase 3 lookdev and need a pass against the new look.
+- **Dashboard and README:** both now carry a limitation line stating that the presentation detail is illustrative, and which parts are data.
+
 ## 2026-12-05 – Phase 3.9: performance and render tiers (no change to data or colours)
 
 - **Profiling (Laptop tier, Iris Xe, 1600×900):** each feature was switched on and off around S1–S3, interleaving runs because run-to-run variance is about ±4 fps.

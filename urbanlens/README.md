@@ -103,6 +103,12 @@ and are reported separately.
 - Terrain is the Copernicus GLO-30 surface model (30 m DSM, includes buildings and canopy), shown with vertical exaggeration.
 - 3D building heights are illustrative per building (GHSL 100 m neighbourhood averages). Buildings hidden in the 2018 view are derived from the 2018 classification, not dated observations. See `reports/decisions.md` (2026-12-04).
 - The Unity masks are classification-derived. Continuous indices are not visualised.
+- Presentation detail added in Phase 3 is illustrative, not observed: facade and rooftop detail, ground and road
+  surface texture, road markings, tree species and wind, shrubs, water ripples, the cut-section geology of the
+  diorama walls and the studio setting. Colour comes only from the Sentinel-2 image (checked with
+  `pipeline/phase3/map_check.py`, ΔE76 3.58 against the plain satellite map). Tree, shrub and water extents follow
+  this project's NDVI and classification. The scale bar and north arrow (true north) are data-true.
+  Every element is listed in `reports/decisions.md` (Phase 3 entries) and credited in `Assets/ThirdParty/CREDITS.md`.
 
 ## Features and controls
 
@@ -129,6 +135,12 @@ accuracy and validation, methodology, limitations, and terrain status.
 **Terrain:** the 3D world (`UrbanLensWorld`) is built at load time from real data in `Assets/UrbanLens/Data/Phase2`:
 Copernicus DEM terrain, Sentinel-2 true colour, Overture buildings and roads (1 Unity unit = 1 m). The exaggeration
 slider rebuilds the terrain (x1 to x5).
+
+**Presentation (Phase 3):** the model is shown as a tabletop miniature on an ebonised plinth in a studio, with
+tilt-shift depth of field. The brass apron carries the nameplate, a true-north arrow and a 2 km scale bar.
+Two render tiers: **Laptop** (integrated graphics, 1600×900 at about 32–44 fps) and **College** (strong GPU, 4K;
+MSAA 4×, 8192 shadows, full-resolution SSAO). Press `F9` in Play Mode to switch. What to run on the college GPU:
+`reports/college_session_checklist.md`. Before/after: `reports/phase3_lookdev/p3_00_baseline_vs_p3_final.jpg`.
 
 ## Setup
 
