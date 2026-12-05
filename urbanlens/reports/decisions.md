@@ -535,3 +535,122 @@ views do not clip into hills. Display only.
 
 ---
 
+
+## 2026-12-05 – Phase 4.0–4.1: classification layers as a hologram
+
+- **What changed:** the three class layers and the combined overlay are now drawn by one hologram sheet
+  (`HologramField` + `UrbanLens/Hologram`) projected 20 m above the terrain, instead of four opaque draped copies.
+  StudyAreaManager still owns the state (year, per-class visibility and opacity, combined), so the dashboard and
+  hotkeys are unchanged. `H` cycles the styling: A glass, B scan, C pixel field.
+- **Data path:** `pipeline/phase4/prepare_holo.py` packs the class masks (R built-up, G vegetation, B water) into
+  one texture per year. Per-class pixel counts are asserted equal to `stats.json`. Import: 980 × 920, point-filtered,
+  uncompressed, no mipmaps, no power-of-two rescale. The shader reads exactly one texel per 10 m cell. Alpha holds
+  boundary flags derived from the same masks (styling aid for edge lines).
+- **Styling, not data:** fill, edge glow, scanlines, sweep band, pixel tiles and the close-range fade change only
+  how bright a lit cell is. They never light an unlit cell, and edges are drawn inside lit cells. A per-cell random
+  twinkle was removed because it could be read as a value.
+- **Integrity checks:**
+  - Mask fidelity: `Phase4Holo.Fidelity` renders the styled hologram alone, top-down, at 3 px per cell, and
+    `pipeline/phase4/mask_fidelity.py` compares cell centres with the source masks. IoU is **1.000** for every
+    class, year and style (0 extra, 0 missing cells).
+  - Map check with overlays off is unchanged (ΔE76 3.58, chroma 1.035).
+- **Performance (laptop):** with all layers on, S1/S2/S3/S5 run at about 31–33 / 32–35 / 36–43 / 33–37 fps.
+  The legacy overlays had cost about 8 fps on S2. Changes that recovered it: one sheet, one texture read per pixel,
+  and the four legacy drapes no longer built.
+
+## 2026-12-05 – Phase 4.1 check-in and 4.2 change view
+
+- **CHECK-IN 1:** the user chose **A, Glass** as the default hologram style. B (scan) and C (pixel field) stay
+  available on `H`.
+- **Change view** (`X`, or the dashboard buttons Off / All change / Interior only):
+  - `pipeline/phase4/prepare_change.py` builds `holo_change.png` from the two class masks only.
+  - It reproduces the approved methodology (2026-11-10) exactly and stops otherwise: ward 329,074; changed 64,676;
+    boundary-adjacent 57,502 (88.9 %, 8-neighbour rule, out-of-ward neighbours ignored); interior 7,174;
+    veg→built 49,754; built→veg 12,283.
+  - Colours: magenta = vegetation → built-up, mint = built-up → vegetation, pale violet = other change involving the
+    classifier water class.
+  - The water-related transitions (2,639 cells) are drawn but not quantified, because published water change uses the
+    NDWI mask. The largest is a 340-cell vegetation → water patch (classifier output, kept as is).
+  - Boundary-adjacent cells are dimmed and hatched; interior change is brighter.
+  - The dashboard shows counts from `Data/change_counts.json` (pipeline output) with the boundary, accuracy and
+    no-cause caveats.
+- **Fidelity:** in the top-down render the change view lights exactly the 64,676 changed cells, and interior-only
+  exactly the 7,174 interior cells (IoU 1.000, all styles). The class checks stay at 1.000.
+- **Fix:** a shader variable named `line` (reserved in HLSL) broke the shader at reimport. Earlier shots had used
+  the previously imported version. Renamed, and every check re-run.
+
+## 2026-12-05 – Phase 4.3–4.4: year transition and comparison wipe (one "year front")
+
+- **Mechanism:** one north-south line (`Shaders/YearFront.hlsl`, `Scripts/World/YearFront.cs`) splits the model,
+  with one year on each side. The ground, water, new-since-2018 buildings, trees/shrubs and the hologram all read it.
+  When the line is inactive every shader keeps its previous single-year path, so the map check and earlier results
+  are unaffected.
+- **Transition** (on year switch, or `T`): the line sweeps west to east in 2.6 s and the new year replaces the old
+  behind it.
+  - Buildings new since 2018 rise from their base, or sink.
+  - Trees present in only one year grow or shrink.
+  - Water and the hologram switch at the line.
+  - The caption says it is a transition between two observations with no intermediate data.
+  - The soft ramp (700 m) is a visual blend only.
+- **Wipe** (`Y` to toggle, `[` `]` or left-drag to move): 2018 west of the line, 2025 east. It carries "2018" and
+  "2025" labels and a caption.
+- **Buildings:** `UrbanLens/Building` now has its own shadow, depth and depth-normal passes using the same grow
+  transform, so hidden or rising buildings leave no ghost shadows, SSAO or depth-of-field artefacts.
+- **Integrity check:** `Phase4Holo.WipeCheck` and `pipeline/phase4/wipe_check.py` render the model top-down in 2018,
+  in 2025, and wiped at x = 0.
+  - West of the line the wipe equals the 2018 render exactly, and east of it the 2025 render (mean difference
+    0.000, 0 % of pixels > 8), with and without the hologram.
+  - The two years differ in about 70 % of those pixels, so the test is meaningful.
+  - Only the line's own glow band (±350 m) is excluded.
+  - Trees are drawn per frame and are not in these renders; their rule is the per-tree year flags from `trees.bytes`.
+- **Performance (laptop):** about 29–31 fps at S1/S2 with the wipe and all hologram layers on, and 33/34 fps on
+  S1/S2 mid-transition.
+
+## 2026-12-05 – Phase 4.5–4.7: in-world annotations, controls, performance and review
+
+- **Ward boundary:** a glowing fence 45 m tall along the BBMP Ward 35 outline.
+  - Source: `data/study_area/study_area.geojson`, via `pipeline/phase4/prepare_annotations.py` →
+    `Data/annotations.json`, 644 points.
+  - Simplification tolerance is 2 m, far below the 10 m data resolution.
+- **Callouts:** two of them, and every number comes from an existing source.
+  - **Class areas 2018 → 2025**, at the ward centroid: read from `stats.json` at runtime. The callout carries the
+    caveat "2018 accuracy unverified; change is boundary-dominated".
+  - **Vaderahalli quarry lake**: the approved Phase 2 NDWI record, 3.83 → 2.35 ha (−1.48 ha, −38.6 %) in the
+    60 × 60 px window. The name is from OpenStreetMap. Causes are labelled untested hypotheses.
+- **Overlay layer:** callout panels are on layer 8 "Annotations", drawn by a RenderObjects feature after
+  post-processing (both tier renderers, `AgentScripts/Phase4Overlay.cs`).
+  - This keeps them sharp (the tilt-shift depth of field does not blur them) and on top.
+  - Panels are screen-aligned and scale with distance.
+- **Close-up fades** (all styling, no data effect):
+  - Callouts and the fence fade out when the camera's view point is closer than 700 m, so street and tree close-ups
+    stay clean.
+  - The hologram sheet fades at grazing angles and when the camera is below its 20 m lift. Seen from under the sheet,
+    the far sheet otherwise smeared a green band across the horizon in S4.
+  - The map check is unaffected, because it hides annotations and the wipe.
+- **Controls:**
+
+  | Key | Action |
+  |---|---|
+  | `H` | hologram style |
+  | `X` | change view |
+  | `T` | transition |
+  | `Y` | wipe |
+  | `[` `]` / drag | move the wipe line |
+  | `N` | annotations |
+
+  The dashboard lists the keys and has buttons for the change view and the wipe.
+- **Performance (laptop, Iris Xe, 1600 × 900):** the laptop throttled heavily in this session.
+  - Interleaved runs, hologram off vs on: off 31.0/32.4/41.7/28.6/35.0/32.7 then 23.5/26.6/36.7/24.0/28.7/24.3;
+    on 29.2/29.9/39.2/27.1/33.5/25.6 then 24.8/27.2/36.3/23.8/30.8/20.5.
+  - So the hologram and annotations cost about 1–2 fps on S1–S5 and about 4–7 fps on the full-frame top-down S6.
+    The run-to-run drift (~6 fps) is larger than the overlay cost.
+  - Figures on the contact sheet come from a single throttled run. Use the interleaved numbers for comparisons.
+- **Review (`reports/phase4_lookdev/p4_00_p3_final_vs_p4_final.jpg`, Phase 3 final vs Phase 4 final, all layers on):**
+  - Mask fidelity: IoU 1.000 for every class and year, for the change view (64,676 cells) and for interior-only
+    (7,174 cells).
+  - Wipe check: pixel-exact on both sides.
+  - Map check unchanged (ΔE 3.58, chroma 1.035, hue −4.1°).
+- **Known limits:**
+  - The hologram is per-10 m cell by design, so edges are blocky up close.
+  - The transition shows two observations, not a time series.
+  - Water transitions in the change view are neutral and not quantified.

@@ -1,0 +1,13 @@
+{
+  "tag": "p4_mapcheck_41",
+  "year": "2025",
+  "blocks": 1890,
+  "median_dE76": 3.58,
+  "median_dL": 2.55,
+  "chroma_ratio": 1.035,
+  "median_hue_shift_deg": -4.11,
+  "mean_abs_hue_shift_deg": 5.4,
+  "pass_hue": true,
+  "pass_chroma": true,
+  "criteria": "|median hue shift| <= 6.0 deg and chroma ratio in (0.85, 1.2); lightness informative only"
+}

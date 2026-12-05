@@ -109,6 +109,9 @@ and are reported separately.
   `pipeline/phase3/map_check.py`, ΔE76 3.58 against the plain satellite map). Tree, shrub and water extents follow
   this project's NDVI and classification. The scale bar and north arrow (true north) are data-true.
   Every element is listed in `reports/decisions.md` (Phase 3 entries) and credited in `Assets/ThirdParty/CREDITS.md`.
+- The Phase 4 hologram shows the classification exactly, one 10 m cell at a time (checked: IoU 1.000 against the masks).
+  Its glow, colours and fades are styling. The year transition animates between two observations; there is no
+  intermediate data. Change-view water transitions are shown neutral and are not quantified.
 
 ## Features and controls
 
@@ -141,6 +144,18 @@ tilt-shift depth of field. The brass apron carries the nameplate, a true-north a
 Two render tiers: **Laptop** (integrated graphics, 1600×900 at about 32–44 fps) and **College** (strong GPU, 4K;
 MSAA 4×, 8192 shadows, full-resolution SSAO). Press `F9` in Play Mode to switch. What to run on the college GPU:
 `reports/college_session_checklist.md`. Before/after: `reports/phase3_lookdev/p3_00_baseline_vs_p3_final.jpg`.
+
+**Data overlays (Phase 4):** the classification layers are drawn as a hologram sheet over the model, one cell per
+10 m pixel.
+- `H` cycles the style (glass, scan, pixel).
+- `X` cycles the change view: off, all change 2018→2025, or interior-only change (away from class boundaries).
+- `T` plays the year transition: a line sweeps across, and buildings and trees present in only one year rise or sink.
+- `Y` toggles the comparison wipe (2018 west, 2025 east). Move the line with `[` `]` or a left-drag.
+- `N` toggles the annotations: the ward boundary fence, plus callouts with the class areas and the documented
+  Vaderahalli lake NDWI figures. They hide in close-ups.
+
+The hologram and annotations cost about 1–2 fps on the laptop tier. Before/after:
+`reports/phase4_lookdev/p4_00_p3_final_vs_p4_final.jpg`.
 
 ## Setup
 

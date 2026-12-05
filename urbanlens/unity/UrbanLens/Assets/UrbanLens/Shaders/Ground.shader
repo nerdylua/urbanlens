@@ -45,6 +45,10 @@ Shader "UrbanLens/Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             TEXTURE2D(_GroundMask); SAMPLER(sampler_GroundMask);
+            #include "YearFront.hlsl"
+            // Both years, set globally by YearFront.cs; used only while the year front is active.
+            TEXTURE2D(_UL_S2_2018); TEXTURE2D(_UL_S2_2025); TEXTURE2D(_UL_Mask_2018); TEXTURE2D(_UL_Mask_2025);
+            float4 _UL_FrontColor;
             TEXTURE2D(_Detail);     SAMPLER(sampler_Detail);
             TEXTURE2D(_NormGrass);  SAMPLER(sampler_NormGrass);
             TEXTURE2D(_NormSoil);   SAMPLER(sampler_NormSoil);
@@ -103,6 +107,13 @@ Shader "UrbanLens/Ground"
 
                 float3 s2 = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv0).rgb;
                 float3 m = SAMPLE_TEXTURE2D(_GroundMask, sampler_GroundMask, i.uv0).rgb;
+                if (UL_FrontActive())
+                {
+                    // Year front: each side shows its own observed year (hard split at the line).
+                    bool y25 = UL_Side(i.positionWS) > 0.5;
+                    s2 = y25 ? SAMPLE_TEXTURE2D(_UL_S2_2025, sampler_BaseMap, i.uv0).rgb : SAMPLE_TEXTURE2D(_UL_S2_2018, sampler_BaseMap, i.uv0).rgb;
+                    m = y25 ? SAMPLE_TEXTURE2D(_UL_Mask_2025, sampler_GroundMask, i.uv0).rgb : SAMPLE_TEXTURE2D(_UL_Mask_2018, sampler_GroundMask, i.uv0).rgb;
+                }
 
                 // Class weights from the real masks; steep slopes read as rock.
                 float slope = saturate((1.0 - N.y) * 6.0);
@@ -148,6 +159,7 @@ Shader "UrbanLens/Ground"
                 s.alpha = 1;
                 s.normalTS = nTS;
                 half4 c = UniversalFragmentPBR(inputData, s);
+                c.rgb += _UL_FrontColor.rgb * UL_FrontGlow(i.positionWS);   // the scan line itself (styling)
                 c.rgb = MixFog(c.rgb, inputData.fogCoord);
                 return c;
             }

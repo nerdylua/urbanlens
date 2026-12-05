@@ -74,11 +74,13 @@ namespace UrbanLens.World
             if (!Application.isPlaying && !buildInEditMode) return;
             Build();
             if (manager != null) manager.StateChanged += ApplyState;
+            YearFront.OnActiveChanged += ApplyState;
         }
 
         private void OnDisable()
         {
             if (manager != null) manager.StateChanged -= ApplyState;
+            YearFront.OnActiveChanged -= ApplyState;
             Clear();
         }
 
@@ -128,6 +130,13 @@ namespace UrbanLens.World
             }
 
             if (Application.isPlaying) DrapeOverlays();
+            // Both years for the year front (Phase 4.3/4.4; only read while the front is active).
+            if (ground2018 != null) Shader.SetGlobalTexture("_UL_S2_2018", ground2018);
+            if (ground2025 != null) Shader.SetGlobalTexture("_UL_S2_2025", ground2025);
+            if (groundMask2018 != null) Shader.SetGlobalTexture("_UL_Mask_2018", groundMask2018);
+            if (groundMask2025 != null) Shader.SetGlobalTexture("_UL_Mask_2025", groundMask2025);
+            var nb = new MaterialPropertyBlock();
+            foreach (var r in newBuildings) if (r != null) { r.GetPropertyBlock(nb); nb.SetFloat("_UL_New", 1f); r.SetPropertyBlock(nb); }
             ApplyState();
             Debug.Log($"[UrbanLens] World built in {sw.ElapsedMilliseconds} ms: DEM {Terrain.MinElevationM:F0}-{Terrain.MaxElevationM:F0} m, " +
                       $"{BuildingCount} buildings ({NewBuildingCount} in-ward not on 2018 built-up), x{exaggeration} relief.");
@@ -234,6 +243,8 @@ namespace UrbanLens.World
         {
             if (manager == null) return;
             if (legacyGround != null) legacyGround.SetActive(false);
+            // Phase 4: the hologram (HologramField) draws the layers from one mesh; skip the four legacy drapes.
+            if (FindFirstObjectByType<HologramField>() != null) return;
             float lift = overlayLift;
             foreach (LandCoverClass c in System.Enum.GetValues(typeof(LandCoverClass)))
             {
@@ -270,13 +281,15 @@ namespace UrbanLens.World
                 if (mask != null) block.SetTexture(GroundMaskId, mask);
                 groundRenderer.SetPropertyBlock(block);
             }
-            foreach (var r in newBuildings) if (r != null) r.enabled = !is2018;
-            foreach (var (r, on, tex, mask) in new[] { (water2018, is2018, ground2018, groundMask2018), (water2025, !is2018, ground2025, groundMask2025) })
+            bool front = YearFront.Active;   // year front: both years' renderers on, the shaders pick per side
+            foreach (var r in newBuildings) if (r != null) r.enabled = !is2018 || front;
+            foreach (var (r, on, tex, mask, wy) in new[] { (water2018, is2018, ground2018, groundMask2018, 0f), (water2025, !is2018, ground2025, groundMask2025, 1f) })
             {
                 if (r == null) continue;
-                r.enabled = on;
+                r.enabled = on || front;
                 block ??= new MaterialPropertyBlock();
                 r.GetPropertyBlock(block);
+                block.SetFloat("_UL_WaterYear", wy);
                 if (tex != null) block.SetTexture(BaseMapId, tex);
                 if (mask != null) block.SetTexture(GroundMaskId, mask);
                 r.SetPropertyBlock(block);

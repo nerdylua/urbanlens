@@ -63,6 +63,7 @@ namespace UrbanLens.World
         private readonly List<Matrix4x4> near = new(), mid = new(), far = new();
         private Vector3 lastCamPos = new Vector3(float.NaN, 0, 0);
         private int lastYearMask = -1;
+        private int lastFrontVersion = -1;
         private Core.QualityTier.Tier lastTier;
         private float lastExaggeration = -1f;
 
@@ -137,7 +138,8 @@ namespace UrbanLens.World
             if (cam == null) return;
 
             Vector3 cp = cam.transform.position;
-            if (float.IsNaN(lastCamPos.x) || (cp - lastCamPos).sqrMagnitude > 25f || lastYearMask != YearMask || lastTier != Core.QualityTier.Current)
+            if (float.IsNaN(lastCamPos.x) || (cp - lastCamPos).sqrMagnitude > 25f || lastYearMask != YearMask || lastTier != Core.QualityTier.Current
+                || (lastFrontVersion != YearFront.Version && (YearFront.Active || lastFrontVersion >= 0)))
                 Rebucket(cp);
 
             Draw(lodNear, lodNearMaterials, near, castShadows);
@@ -164,10 +166,19 @@ namespace UrbanLens.World
             foreach (int ti in candidates)
             {
                 var t = trees[ti];
-                if ((t.Flags & YearMask) == 0) continue;
+                float grow = 1f;
+                if (YearFront.Active)
+                {
+                    // Year front (Phase 4.3/4.4): trees present in only one year grow or shrink across the front.
+                    float y = YearFront.Year01(t.Pos.x);
+                    grow = ((t.Flags & 1) != 0 ? 1f - y : 0f) + ((t.Flags & 2) != 0 ? y : 0f);
+                    grow = grow * grow * (3f - 2f * grow);
+                    if (grow < 0.02f) continue;
+                }
+                else if ((t.Flags & YearMask) == 0) continue;
                 float d2 = (t.Pos - cp).sqrMagnitude;
                 if (d2 > x2) continue;
-                var m = Matrix4x4.TRS(t.Pos, Quaternion.Euler(0, t.Rot, 0), Vector3.one * t.Scale);
+                var m = Matrix4x4.TRS(t.Pos, Quaternion.Euler(0, t.Rot, 0), Vector3.one * (t.Scale * grow));
                 // Stable per-tree species pick (same tree keeps its species across years and frames).
                 float h = Mathf.Abs(Mathf.Sin(t.Pos.x * 12.9898f + t.Pos.z * 78.233f) * 43758.5453f) % 1f * total;
                 Species sp = null;
@@ -186,6 +197,7 @@ namespace UrbanLens.World
             }
             VisibleCount = count;
             lastCamPos = cp; lastYearMask = YearMask; lastTier = Core.QualityTier.Current;
+            lastFrontVersion = YearFront.Active ? YearFront.Version : -1;
         }
 
         private IEnumerable<int> AllIndices() { for (int i = 0; i < trees.Length; i++) yield return i; }

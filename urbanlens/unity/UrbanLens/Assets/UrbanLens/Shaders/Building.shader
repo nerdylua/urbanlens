@@ -6,7 +6,9 @@
 //   color.r  per-building hash        color.g height source / 2     color.b in ward
 //   color.a  part: 1 = building, 0.5 = rooftop stair room, 0 = water tank
 //   uv0      walls: (perimeter m, height above base m); roofs: world (x, z)
-//   uv1      (base y, roof height above base) — also used by the Phase 4 growth animation
+//   uv1      (base y, roof height above base) — also used by the Phase 4 growth animation (YearFront.hlsl UL_Grow)
+// Phase 4.3: _UL_New = 1 (property block on the "new since 2018" renderers) makes a building rise or sink with the
+// year front. Shadow, depth and depth-normal passes are custom so they follow the same vertex change.
 //   uv2      walls: (distance along this edge m, edge length m); roofs/caps: (0, -1)
 Shader "UrbanLens/Building"
 {
@@ -47,6 +49,8 @@ Shader "UrbanLens/Building"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "YearFront.hlsl"
+            float _UL_New;
 
             TEXTURE2D(_Palette);       SAMPLER(sampler_Palette);
             TEXTURE2D(_FacadeDetail);  SAMPLER(sampler_FacadeDetail);
@@ -76,13 +80,16 @@ Shader "UrbanLens/Building"
                 float2 uv1        : TEXCOORD4;
                 float2 uv2        : TEXCOORD5;
                 half   fog        : TEXCOORD6;
+                float  grow       : TEXCOORD7;
             };
 
             Varyings Vert(Attributes v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                VertexPositionInputs p = GetVertexPositionInputs(v.positionOS.xyz);
+                float3 pw = TransformObjectToWorld(v.positionOS.xyz);
+                o.grow = UL_Grow(pw, v.uv1.x, _UL_New);
+                VertexPositionInputs p = GetVertexPositionInputs(TransformWorldToObject(pw));
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
@@ -103,6 +110,7 @@ Shader "UrbanLens/Building"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                clip(i.grow - 0.02);
                 float3 N = normalize(i.normalWS);
                 float hash = i.color.r;
                 float part = i.color.a;
@@ -232,19 +240,48 @@ Shader "UrbanLens/Building"
             ENDHLSL
         }
 
+        // Custom shadow / depth passes: same grow transform as ForwardLit, so rising buildings cast matching
+        // shadows and hidden ones leave no SSAO or depth-of-field ghosts.
         Pass
         {
             Name "ShadowCaster"
             Tags { "LightMode" = "ShadowCaster" }
             ZWrite On ZTest LEqual ColorMask 0 Cull Back
             HLSLPROGRAM
-            #pragma target 2.0
-            #pragma vertex ShadowPassVertex
-            #pragma fragment ShadowPassFragment
+            #pragma target 3.5
+            #pragma vertex SVert
+            #pragma fragment SFrag
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "YearFront.hlsl"
+            float _UL_New;
+            struct GA { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct GV { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float grow : TEXCOORD1; };
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection; float3 _LightPosition;
+            GV SVert(GA v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                GV o;
+                float3 p = TransformObjectToWorld(v.positionOS.xyz);
+                o.grow = UL_Grow(p, v.uv1.x, _UL_New);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+            #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 ld = normalize(_LightPosition - p);
+            #else
+                float3 ld = _LightDirection;
+            #endif
+                float4 cs = TransformWorldToHClip(ApplyShadowBias(p, o.normalWS, ld));
+            #if UNITY_REVERSED_Z
+                cs.z = min(cs.z, UNITY_NEAR_CLIP_VALUE);
+            #else
+                cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
+            #endif
+                o.positionCS = cs;
+                return o;
+            }
+            half4 SFrag(GV i) : SV_Target { clip(i.grow - 0.02); return 0; }
             ENDHLSL
         }
 
@@ -254,12 +291,26 @@ Shader "UrbanLens/Building"
             Tags { "LightMode" = "DepthOnly" }
             ZWrite On ColorMask R Cull Back
             HLSLPROGRAM
-            #pragma target 2.0
-            #pragma vertex DepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma target 3.5
+            #pragma vertex DVert
+            #pragma fragment DFrag
             #pragma multi_compile_instancing
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "YearFront.hlsl"
+            float _UL_New;
+            struct GA { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct GV { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float grow : TEXCOORD1; };
+            GV DVert(GA v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                GV o;
+                float3 p = TransformObjectToWorld(v.positionOS.xyz);
+                o.grow = UL_Grow(p, v.uv1.x, _UL_New);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.positionCS = TransformWorldToHClip(p);
+                return o;
+            }
+            half DFrag(GV i) : SV_Target { clip(i.grow - 0.02); return i.positionCS.z; }
             ENDHLSL
         }
 
@@ -269,13 +320,26 @@ Shader "UrbanLens/Building"
             Tags { "LightMode" = "DepthNormals" }
             ZWrite On Cull Back
             HLSLPROGRAM
-            #pragma target 2.0
-            #pragma vertex DepthNormalsVertex
-            #pragma fragment DepthNormalsFragment
+            #pragma target 3.5
+            #pragma vertex DVert
+            #pragma fragment NFrag
             #pragma multi_compile_instancing
-            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "YearFront.hlsl"
+            float _UL_New;
+            struct GA { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv1 : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct GV { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float grow : TEXCOORD1; };
+            GV DVert(GA v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                GV o;
+                float3 p = TransformObjectToWorld(v.positionOS.xyz);
+                o.grow = UL_Grow(p, v.uv1.x, _UL_New);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.positionCS = TransformWorldToHClip(p);
+                return o;
+            }
+            half4 NFrag(GV i) : SV_Target { clip(i.grow - 0.02); return half4(NormalizeNormalPerPixel(normalize(i.normalWS)), 0); }
             ENDHLSL
         }
     }

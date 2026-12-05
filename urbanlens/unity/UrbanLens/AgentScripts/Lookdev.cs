@@ -51,6 +51,10 @@ public static class Lookdev
         foreach (var r in w.GetComponentsInChildren<MeshRenderer>(true))
             if (r.gameObject.name != "Terrain") r.enabled = !on;
         foreach (var tf in Object.FindObjectsByType<UrbanLens.World.TreeField>(FindObjectsSortMode.None)) tf.enabled = !on;   // trees + shrubs
+        var an = Object.FindFirstObjectByType<UrbanLens.World.Annotations>();
+        if (an != null) an.Visible = !on;                        // Phase 4.5 labels (poles are LineRenderers)
+        var yf = Object.FindFirstObjectByType<UrbanLens.World.YearFront>();
+        if (yf != null && on) yf.SetWipe(false);
         var ts = Object.FindFirstObjectByType<UrbanLens.Camera.TiltShiftController>();
         if (ts != null) ts.Enabled = !on;
         var m = Object.FindFirstObjectByType<UrbanLens.Core.StudyAreaManager>();

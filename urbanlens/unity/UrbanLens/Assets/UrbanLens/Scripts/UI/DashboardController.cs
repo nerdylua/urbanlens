@@ -20,6 +20,13 @@ namespace UrbanLens.UI
     public class DashboardController : MonoBehaviour
     {
         [SerializeField] private StudyAreaManager study;
+        [Tooltip("change_counts.json from pipeline/phase4/prepare_change.py.")]
+        [SerializeField] private TextAsset changeCounts;
+
+        // Hologram change-view colours (UrbanLens/Hologram, Hologram.mat).
+        private static readonly Color VegToBuiltColor = new Color(1.0f, 0.22f, 0.78f);
+        private static readonly Color BuiltToVegColor = new Color(0.2f, 1.0f, 0.65f);
+        private static readonly Color OtherChangeColor = new Color(0.72f, 0.7f, 0.9f);
 
         private static readonly Color VegColor = new Color(0.18f, 0.80f, 0.44f);
         private static readonly Color BuiltColor = new Color(0.91f, 0.30f, 0.24f);
@@ -41,6 +48,8 @@ namespace UrbanLens.UI
         private Text terrainNote;
         private UrbanLens.World.UrbanLensWorld world;
         private Text yearStatus;
+        private Button btnChangeOff, btnChangeAll, btnChangeInterior;
+        private Text changeStatus;
 
         private void Start()
         {
@@ -156,7 +165,12 @@ namespace UrbanLens.UI
             btn2018 = AddButton(yearRow, "2018", () => study.SetYear(Year.Y2018), AccentColor);
             btn2025 = AddButton(yearRow, "2025", () => study.SetYear(Year.Y2025), AccentColor);
             yearStatus = AddText("", 14, FontStyle.Italic, DimText);
-            AddText("Keyboard: 1 = 2018, 2 = 2025", 13, FontStyle.Normal, DimText);
+            AddText("Keyboard: 1 = 2018, 2 = 2025 (animated), T = switch year with the transition", 13, FontStyle.Normal, DimText);
+            AddText("The transition sweeps a line across the model; behind it the other year is shown. Only two years were " +
+                    "observed, so the sweep is a visual blend, not intermediate data.", 13, FontStyle.Normal, DimText);
+            AddSectionTitle("Compare 2018 | 2025 (wipe)");
+            AddText("Y = wipe on/off. Drag with the left mouse button, or hold [ and ], to move the line. " +
+                    "West of the line shows 2018, east shows 2025, for the ground, water, buildings, trees and layers.", 13, FontStyle.Normal, DimText);
 
             AddSectionTitle("Layers (independent)");
             AddLayerControl(LandCoverClass.Vegetation, "Vegetation", VegColor);
@@ -166,6 +180,23 @@ namespace UrbanLens.UI
                 v => study.SetCombinedVisible(v), Color.white);
             AddText("Keyboard: V = vegetation, B = built-up, W = water, C = combined, R = reset view",
                 13, FontStyle.Normal, DimText);
+
+            AddSectionTitle("Change 2018 to 2025 (hologram)");
+            var changeRow = AddRow();
+            btnChangeOff = AddButton(changeRow, "Off", () => study.SetChangeView(StudyAreaManager.ChangeView.Off), AccentColor);
+            btnChangeAll = AddButton(changeRow, "All change", () => study.SetChangeView(StudyAreaManager.ChangeView.All), AccentColor);
+            btnChangeInterior = AddButton(changeRow, "Interior only", () => study.SetChangeView(StudyAreaManager.ChangeView.InteriorOnly), AccentColor);
+            var cc = ChangeCounts();
+            AddLegend(VegToBuiltColor, "Vegetation to built-up: " + Px(cc, "veg_to_built") + " cells (" + Px(cc, "veg_to_built_interior") + " interior)");
+            AddLegend(BuiltToVegColor, "Built-up to vegetation: " + Px(cc, "built_to_veg") + " cells (" + Px(cc, "built_to_veg_interior") + " interior)");
+            AddLegend(OtherChangeColor, "Other change involving the water class: " + Px(cc, "other_involving_water") + " cells (not quantified; water change is reported from NDWI)");
+            changeStatus = AddText("", 13, FontStyle.Italic, DimText);
+            AddText("Per-pixel class differences between two separately classified years, detected between dry-season composites. " +
+                    Px(cc, "boundary") + " of " + Px(cc, "changed") + " changed cells (" + Pct(cc, "boundary", "changed") +
+                    ") lie next to a class boundary in either year and are probable classifier noise; they are drawn dimmed and hatched. " +
+                    "Interior only shows the " + Px(cc, "interior") + " cells away from any boundary. 2018 accuracy is unverified. Causes are not attributed.",
+                    13, FontStyle.Normal, DimText);
+            AddText("Keyboard: X = cycle off / all change / interior only.  H = hologram style.  N = labels and ward outline.", 13, FontStyle.Normal, DimText);
 
             AddSectionTitle("Legend");
             AddLegend(VegColor, "Vegetation (classifier mask)");
@@ -207,6 +238,19 @@ namespace UrbanLens.UI
             layerToggles[c] = AddToggle(label, true, v => study.SetLayerVisible(c, v), color);
             opacitySliders[c] = AddSlider(0f, 1f, 0.85f, v => study.SetLayerOpacity(c, v));
         }
+
+        private System.Collections.Generic.Dictionary<string, object> ChangeCounts()
+        {
+            if (changeCounts == null) return new System.Collections.Generic.Dictionary<string, object>();
+            return (System.Collections.Generic.Dictionary<string, object>)UrbanLens.Data.MiniJson.Parse(changeCounts.text);
+        }
+
+        private static string Px(System.Collections.Generic.Dictionary<string, object> d, string k) =>
+            d.TryGetValue(k, out var v) ? Convert.ToInt64(v).ToString("N0", CultureInfo.InvariantCulture) : "n/a";
+
+        private static string Pct(System.Collections.Generic.Dictionary<string, object> d, string num, string den) =>
+            d.TryGetValue(num, out var a) && d.TryGetValue(den, out var b) && Convert.ToDouble(b) > 0
+                ? (Convert.ToDouble(a) / Convert.ToDouble(b) * 100.0).ToString("F1", CultureInfo.InvariantCulture) + "%" : "n/a";
 
         private void AddLegend(Color color, string label)
         {
@@ -313,6 +357,12 @@ namespace UrbanLens.UI
                 opacitySliders[kv.Key].SetValueWithoutNotify(study.GetLayer(kv.Key).Opacity);
             }
             combinedToggle.SetIsOnWithoutNotify(study.CombinedVisible);
+            var cv = study.Change;
+            SetButtonColor(btnChangeOff, cv == StudyAreaManager.ChangeView.Off);
+            SetButtonColor(btnChangeAll, cv == StudyAreaManager.ChangeView.All);
+            SetButtonColor(btnChangeInterior, cv == StudyAreaManager.ChangeView.InteriorOnly);
+            changeStatus.text = cv == StudyAreaManager.ChangeView.Off ? "Change view off: layers show the selected year."
+                : "Change view on: shows 2018 to 2025 differences, independent of the year selected above.";
 
             bool hasElev = world != null && world.Terrain != null;
             exaggerationSlider.interactable = hasElev;

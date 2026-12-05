@@ -28,7 +28,7 @@ slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures w
 5. Run the integrity check on the College tier:
    `Lookdev.MapCheck ["p3_college_mapcheck"]`, then `python pipeline/phase3/map_check.py p3_college_mapcheck`. Expect ΔE76 ≈ 3.6 and chroma ≈ 1.03. The College tier must not change the map colours.
 6. Record S1–S6 fps from `stats.json`. Target is ≥ 30 fps at 4K on S1–S3; if lower, lower MSAA to 2× first.
-7. Capture the cinematic (Phase 4 deliverable) on this tier.
+7. Capture the cinematic (Phase 6 deliverable, see `reports/phase4_plan.md`) on this tier.
 8. Copy `Screenshots/lookdev/p3_college_4k/` and the cinematic back to the laptop. Screenshots are not in git.
 
 ## Not needed on the college GPU

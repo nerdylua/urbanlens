@@ -297,6 +297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Camera.ShadowRangeController
   distanceFactor: 3.2
+  laptopDistanceFactor: 1.4
   minShadowDistance: 350
   maxShadowDistance: 24000
 --- !u!114 &330585550
@@ -456,6 +457,9 @@ GameObject:
   - component: {fileID: 632778127}
   - component: {fileID: 632778129}
   - component: {fileID: 632778130}
+  - component: {fileID: 632778131}
+  - component: {fileID: 632778132}
+  - component: {fileID: 632778133}
   m_Layer: 0
   m_Name: UrbanLensWorld
   m_TagString: Untagged
@@ -602,6 +606,66 @@ MonoBehaviour:
   apron: 900
   chamfer: 25
   woodTile: 1500
+--- !u!114 &632778131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5a1540bdc86c6241b17f0cf288ed4cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.HologramField
+  world: {fileID: 632778127}
+  manager: {fileID: 837084989}
+  material: {fileID: 2100000, guid: 37ad6fbe7af53244693316273c33eea1, type: 2}
+  classes2018: {fileID: 2800000, guid: d732402141ea548419275235505e26cd, type: 3}
+  classes2025: {fileID: 2800000, guid: 79adb01a690a2ab4282a53579f8e6f2b, type: 3}
+  change: {fileID: 2800000, guid: d186f16081ddf43409cf91dc07af1334, type: 3}
+  lift: 30
+  spacing: 20
+  style: 0
+--- !u!114 &632778132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4d789dc2057fa249ab9850a5552386b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.YearFront
+  manager: {fileID: 837084989}
+  world: {fileID: 632778127}
+  duration: 2.6
+  transitionRamp: 700
+  autoTransition: 1
+  lineColor: {r: 0.99, g: 1.8700001, b: 2.2, a: 2.2}
+  curtainMaterial: {fileID: 2100000, guid: 05c8fd1bbad82d043a35dd21dc0ec410, type: 2}
+--- !u!114 &632778133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76708f6db0c86c84285ed0ca286e5ea1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.Annotations
+  world: {fileID: 632778127}
+  manager: {fileID: 837084989}
+  annotationsJson: {fileID: 4900000, guid: ad938041726204f4080b41e1ebdc6de1, type: 3}
+  lineMaterial: {fileID: 2100000, guid: 623d4398517354c4c96dbd21b22b5456, type: 2}
+  fenceHeight: 45
+  lift: 2
+  fadeNear: 700
+  visible: 1
 --- !u!1 &690539570
 GameObject:
   m_ObjectHideFlags: 0
@@ -990,6 +1054,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.UI.DashboardController
   study: {fileID: 0}
+  changeCounts: {fileID: 4900000, guid: 971d07b46e8367442837090d280f5755, type: 3}
 --- !u!114 &837084989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1013,6 +1078,7 @@ MonoBehaviour:
   orbitCamera: {fileID: 330585548}
   year: 1
   combinedVisible: 0
+  changeView: 0
 --- !u!4 &837084990
 Transform:
   m_ObjectHideFlags: 0

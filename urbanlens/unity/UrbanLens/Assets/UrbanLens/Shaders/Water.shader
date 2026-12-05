@@ -45,6 +45,8 @@ Shader "UrbanLens/Water"
 
             TEXTURE2D(_GroundMask); SAMPLER(sampler_GroundMask);
             float _RippleScale, _RippleStrength, _RippleSpeed, _ShoreDepth;
+            #include "YearFront.hlsl"
+            float _UL_WaterYear;   // 0 = the 2018 water surface, 1 = 2025 (property block, UrbanLensWorld)
 
             struct Attributes { float4 positionOS : POSITION; float2 uv0 : TEXCOORD0; };
             struct Varyings
@@ -99,6 +101,8 @@ Shader "UrbanLens/Water"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                // Year front: each year's water surface only on its own side.
+                if (UL_FrontActive() && abs(UL_Side(i.positionWS) - _UL_WaterYear) > 0.5) discard;
                 float2 xz = i.positionWS.xz;
                 float2 fw = fwidth(xz);
                 float pix = max(fw.x, fw.y);

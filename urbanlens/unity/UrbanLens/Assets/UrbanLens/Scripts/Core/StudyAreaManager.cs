@@ -13,6 +13,7 @@ namespace UrbanLens.Core
     ///
     /// Keyboard (Input System):  1 = 2018   2 = 2025   V = vegetation   B = built-up
     ///                           W = water   C = combined overlay   R = reset camera
+    ///                           X = change view (off / all 2018-2025 change / interior change only)
     /// </summary>
     public class StudyAreaManager : MonoBehaviour
     {
@@ -36,6 +37,12 @@ namespace UrbanLens.Core
         [Header("State")]
         [SerializeField] private OverlayLayerController.Year year = OverlayLayerController.Year.Y2025;
         [SerializeField] private bool combinedVisible;
+        [Tooltip("Phase 4.2: 2018 -> 2025 change view drawn by the hologram (pipeline/phase4/prepare_change.py).")]
+        [SerializeField] private ChangeView changeView = ChangeView.Off;
+
+        /// <summary>Off; All = every changed cell (boundary-adjacent ones dimmed); InteriorOnly = the 7,174 changed
+        /// cells not next to a class boundary in either year (the robust part of the change).</summary>
+        public enum ChangeView { Off, All, InteriorOnly }
 
         public event Action StateChanged;
 
@@ -45,6 +52,7 @@ namespace UrbanLens.Core
         public UrbanLensStats Stats { get; private set; }
         public OverlayLayerController.Year Year => year;
         public bool CombinedVisible => combinedVisible;
+        public ChangeView Change => changeView;
         public ElevationRelief Elevation => elevation;
         public GameObject CombinedObject => combinedObject;
 
@@ -137,6 +145,12 @@ namespace UrbanLens.Core
             ApplyAll();
         }
 
+        public void SetChangeView(ChangeView v)
+        {
+            changeView = v;
+            StateChanged?.Invoke();
+        }
+
         public void ResetCamera()
         {
             if (orbitCamera != null) orbitCamera.ResetCamera();
@@ -154,6 +168,7 @@ namespace UrbanLens.Core
             if (kb.wKey.wasPressedThisFrame) SetLayerVisible(LandCoverClass.Water, !waterLayer.IsVisible);
             if (kb.cKey.wasPressedThisFrame) SetCombinedVisible(!combinedVisible);
             if (kb.rKey.wasPressedThisFrame) ResetCamera();
+            if (kb.xKey.wasPressedThisFrame) SetChangeView((ChangeView)(((int)changeView + 1) % 3));
         }
 
         private void ApplyAll()
