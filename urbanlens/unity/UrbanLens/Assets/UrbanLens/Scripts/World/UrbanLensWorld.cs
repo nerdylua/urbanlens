@@ -47,6 +47,7 @@ namespace UrbanLens.World
         [SerializeField] private GameObject legacyGround;
         [SerializeField] private float overlayLift = 3f;
         [SerializeField] private TreeField trees;
+        [SerializeField] private TreeField shrubs;   // ground cover (illustrative, NDVI-driven density)
 
         private Transform root;
         private Renderer groundRenderer;
@@ -96,9 +97,9 @@ namespace UrbanLens.World
             if (roadBytes != null)
             {
                 roadCache ??= RoadNetwork.Load(roadBytes.bytes);
-                foreach (var m in RoadNetwork.Build(roadCache, c => c != RoadNetwork.RailClass, Terrain, 0.6f, 15f, "Roads"))
+                foreach (var m in RoadNetwork.Build(roadCache, c => c != RoadNetwork.RailClass, Terrain, 0.15f, 10f, "Roads"))
                     AddMesh(m.name, m, roadMaterial, false, castShadows: false);
-                foreach (var m in RoadNetwork.Build(roadCache, c => c == RoadNetwork.RailClass, Terrain, 0.9f, 15f, "Rail"))
+                foreach (var m in RoadNetwork.Build(roadCache, c => c == RoadNetwork.RailClass, Terrain, 0.35f, 10f, "Rail", shoulder: 1.4f))
                     AddMesh(m.name, m, railMaterial, false, castShadows: false);
             }
 
@@ -226,6 +227,7 @@ namespace UrbanLens.World
             }
             foreach (var r in newBuildings) if (r != null) r.enabled = !is2018;
             if (trees != null) trees.YearMask = is2018 ? 1 : 2;
+            if (shrubs != null) shrubs.YearMask = is2018 ? 1 : 2;
         }
     }
 }

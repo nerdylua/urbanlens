@@ -496,6 +496,7 @@ MonoBehaviour:
   legacyGround: {fileID: 690539570}
   overlayLift: 3
   trees: {fileID: 632778129}
+  shrubs: {fileID: 1448096076}
 --- !u!4 &632778128
 Transform:
   m_ObjectHideFlags: 0
@@ -508,7 +509,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1448096077}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &632778129
@@ -536,8 +538,46 @@ MonoBehaviour:
   impostorMaterial: {fileID: 2100000, guid: 7c02af5a0ad3c3643ba8398ae57e202a, type: 2}
   impostorSize: 24.9
   impostorCenter: 9.73
+  topCardHeight: 13
+  topCardOffset: {x: 0.71, y: -0.38}
+  baseWeight: 0.5
+  extraSpecies:
+  - name: Island tree (broadleaf, illustrative)
+    weight: 0.35
+    lodNear: {fileID: 4300000, guid: 52d71f1403aa3ee4d9bb4af26c93be86, type: 2}
+    lodNearMaterials:
+    - {fileID: 2100000, guid: cc93a6163a24f5e448ec33bd1ff2c776, type: 2}
+    - {fileID: 2100000, guid: 4639c26963bccb44bac3ac5182d5d6ca, type: 2}
+    - {fileID: 2100000, guid: af6c7015584603b418618300680e706a, type: 2}
+    lodMid: {fileID: 4300000, guid: e75f56b0712d67245ae58d9abd54edc9, type: 2}
+    lodMidMaterials:
+    - {fileID: 2100000, guid: cc93a6163a24f5e448ec33bd1ff2c776, type: 2}
+    - {fileID: 2100000, guid: 4639c26963bccb44bac3ac5182d5d6ca, type: 2}
+    - {fileID: 2100000, guid: af6c7015584603b418618300680e706a, type: 2}
+    impostorMaterial: {fileID: 2100000, guid: 1553e024ff9ad6344893e2c2fb29522c, type: 2}
+    impostorSize: 14.28
+    impostorCenter: 7
+    topCardHeight: 9
+    topCardOffset: {x: 0.092, y: 0.486}
+    impostorMesh: {fileID: 0}
+  - name: Coconut palm (illustrative)
+    weight: 0.15
+    lodNear: {fileID: 4300000, guid: ed295f3e9f99a7c488d0de7621a34eda, type: 2}
+    lodNearMaterials:
+    - {fileID: 2100000, guid: 592cee133c5c7644c955a3d6aa3bd8b7, type: 2}
+    lodMid: {fileID: 4300000, guid: ed295f3e9f99a7c488d0de7621a34eda, type: 2}
+    lodMidMaterials:
+    - {fileID: 2100000, guid: 592cee133c5c7644c955a3d6aa3bd8b7, type: 2}
+    impostorMaterial: {fileID: 2100000, guid: 844433027f6778b4fb818b95bd059bb1, type: 2}
+    impostorSize: 16.32
+    impostorCenter: 8
+    topCardHeight: 14.5
+    topCardOffset: {x: 0, y: 0}
+    impostorMesh: {fileID: 0}
   maxDistance: 40000
   castShadows: 1
+  impostorOnly: 0
+  impostorShadows: 0
 --- !u!1 &690539570
 GameObject:
   m_ObjectHideFlags: 0
@@ -1338,6 +1378,67 @@ MonoBehaviour:
   opacity: 0.85
   visible: 1
   year: 1
+--- !u!1 &1448096075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1448096077}
+  - component: {fileID: 1448096076}
+  m_Layer: 0
+  m_Name: Shrubs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1448096076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448096075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f0db9fe6f71bf94e81ab328eac048ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.TreeField
+  treeBytes: {fileID: 4900000, guid: 7c467b5a1bf79d74fb6c35968776bd8d, type: 3}
+  world: {fileID: 632778127}
+  lodNear: {fileID: 0}
+  lodNearMaterials: []
+  lodMid: {fileID: 0}
+  lodMidMaterials: []
+  impostorMaterial: {fileID: 2100000, guid: 8ccf9a2c3f2f9614b95de04cb715025e, type: 2}
+  impostorSize: 2.335
+  impostorCenter: 0.7
+  topCardHeight: 0.9
+  topCardOffset: {x: -0.02, y: -0.092}
+  baseWeight: 1
+  extraSpecies: []
+  maxDistance: 450
+  castShadows: 0
+  impostorOnly: 1
+  impostorShadows: 1
+--- !u!4 &1448096077
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448096075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 632778128}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

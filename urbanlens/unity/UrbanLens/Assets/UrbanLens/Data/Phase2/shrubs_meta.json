@@ -1,0 +1,11 @@
+{
+  "rule": "expected shrubs per 10 m pixel = 1.6 * clamp((NDVI - 0.3) / 0.15, 0, 1), 2 slots, shared u per slot across years",
+  "stability": "years share mean NDVI unless |NDVI2025 - NDVI2018| > 0.15",
+  "seed": 36,
+  "total": 666816,
+  "both": 506724,
+  "only_2018": 85176,
+  "only_2025": 74916,
+  "model": "Poly Haven shrub_04 (CC0), 9 plants clumped, 1.4 m x scale 0.6-1.25, impostor cards",
+  "caveat": "Illustrative ground cover; density follows NDVI. Not a vegetation survey; species unknown."
+}

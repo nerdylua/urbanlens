@@ -49,6 +49,29 @@ namespace UrbanLens.World
         /// <summary>World Y of the terrain surface at world XZ.</summary>
         public float HeightAt(float x, float z) => (ElevationAt(x, z) - MinElevationM) * Exaggeration;
 
+        /// <summary>
+        /// World Y of the rendered surface mesh (BuildSurface triangulation at this terrain's step), so draped
+        /// ribbons can sit a few centimetres above it without dipping under between DEM samples.
+        /// </summary>
+        public float SurfaceHeightAt(float x, float z)
+        {
+            int nc = (GeoGrid.Cols - 1) / step + 1, nr = (GeoGrid.Rows - 1) / step + 1;
+            float gc = ((x + GeoGrid.WidthM * 0.5f) / GeoGrid.Cell - 0.5f) / step;
+            float gr = ((GeoGrid.HeightM * 0.5f - z) / GeoGrid.Cell - 0.5f) / step;
+            gc = Mathf.Clamp(gc, 0, nc - 1.001f); gr = Mathf.Clamp(gr, 0, nr - 1.001f);
+            int i = (int)gc, j = (int)gr;
+            float fc = gc - i, fr = gr - j;
+            float H(int ii, int jj)
+            {
+                int c = Mathf.Min(ii * step, GeoGrid.Cols - 1), r = Mathf.Min(jj * step, GeoGrid.Rows - 1);
+                return (dem[r * GeoGrid.Cols + c] - MinElevationM) * Exaggeration;
+            }
+            float a = H(i, j), b = H(i + 1, j), c0 = H(i, j + 1), d = H(i + 1, j + 1);
+            return fc + fr <= 1f
+                ? a + (b - a) * fc + (c0 - a) * fr
+                : d + (c0 - d) * (1f - fc) + (b - d) * (1f - fr);
+        }
+
         /// <summary>Surface mesh over the full bounding box, optionally lifted by <paramref name="lift"/> metres.</summary>
         public Mesh BuildSurface(string name, float lift = 0f)
         {

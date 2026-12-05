@@ -5,6 +5,43 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.6: trees, species mix, wind and ground cover (display only, illustrative)
+
+- **Positions and density are still data:** tree positions come from Phase 2 `trees.bytes` (NDVI-driven, unchanged). The new ground cover (`shrubs.bytes`, `pipeline/phase3/prepare_shrubs.py`) uses the same 2018/2025 Sentinel-2 NDVI.
+  - Ground-cover rule: expected clumps per 10 m pixel = 1.6 × clamp((NDVI − 0.30) / 0.15, 0, 1), with up to 2 clumps per pixel and the same year-stability rule as the trees (|ΔNDVI| > 0.15).
+  - That gives 666,816 clumps. They are drawn only within 450 m of the camera, as impostor cards that cast shadows.
+- **Species are ILLUSTRATIVE.** The data cannot tell species apart. Each tree gets a stable pick from a hash of its position: Jacaranda 50%, broadleaf island tree 35% (Poly Haven `island_tree_01`, CC0), coconut palm 15% (Sketchfab, 00amza, CC-BY 4.0). The shares are an aesthetic choice for a Bengaluru look, not a survey.
+- **Game LODs from Blender** (`pipeline/phase3/blender_tree_lods.py`):
+  - Each kept leaf island becomes one textured quad in its own plane (PCA), scaled up to keep canopy coverage.
+  - Branches and trunk are decimated separately.
+  - Island tree: LOD_A 21k faces, LOD_B 6k faces. The palm is used as-is (320 faces, scaled to 16 m).
+- **Impostors (all species and the shrub clump) re-baked:**
+  - Unlit base colour plus world normals, three orthographic views (`prep_impostor.py`). Normals are stored in each card's frame, and a horizontal top card makes trees readable from above.
+  - Impostor materials get a 0.62 grey tint (0.58 for shrubs), because the unlit bake has no canopy self-shadowing; without it, far trees read as yellow-green blobs.
+  - The palm's top view is synthetic (`palm_top_view.py`, 14 radial fronds from the front-view crown), because its fronds are vertical cards and a real top render is empty.
+- **Ground-cover model:** nine Poly Haven `shrub_04` plants (CC0, about 25 cm each), clumped and scaled to 1.4 m × 0.6–1.25 to stand in for dry-season scrub (lantana-like). The size is illustrative.
+- **Wind (illustrative motion, `UrbanLens/Foliage`):** whole-tree sway of 0.25 m at the crown plus 4 cm leaf flutter, phased per instance. Shrubs get 4 cm / 1 cm. It applies to the shadow and depth passes too, so shadows move with the trees.
+- **Performance:** cheaper impostors raised the lookdev frame rate (tilt-shift on) from 22/22/34/19/23/20 to 32/32/44/35/34/31 fps for S1–S6.
+- **Integrity:** trees and shrubs are excluded from the terrain map check. The check is unchanged: ΔE76 3.58, chroma 1.035, hue −4.1°.
+
+## 2026-12-05 – Phase 3.5: roads and rail (display only, illustrative surface detail)
+
+- **Geometry is data:** road and rail centrelines are Overture/OSM. Widths are still the nominal class widths from Phase 2 (`prepare_vectors.py ROAD_WIDTH`), not surveyed.
+- **Draping:** ribbons now follow the rendered terrain mesh exactly (`GeoTerrain.SurfaceHeightAt`, 10 m step) and sit 0.15 m above it (rail 0.35 m), instead of 0.6–0.9 m above the bilinear DEM.
+  - At junctions, major classes sit 8 cm higher and tracks/paths 6 cm lower, so overlaps resolve by class.
+  - A depth offset in every road pass stops terrain z-fighting at distance (it was visible as beige wedges on the S5 motorway).
+- **Surface (`UrbanLens/Road` shader), all illustrative:**
+  - Asphalt shade per class: major roads darker and newer, minor roads lighter and older.
+  - Tracks, footways and paths are drawn as compacted earth.
+  - Every road has dusty shoulders.
+  - Motorway to secondary roads (≥ 8 m wide) get worn white edge lines and 3 m / 4.5 m centre dashes. These are not observed lane markings.
+  - Kerbs on motorway to secondary roads are black-and-yellow, Bengaluru style.
+  - Asphalt grain uses the luminance of Poly Haven `aerial_asphalt_01` (CC0).
+- **Rail:** a ballast bed with sloped shoulders, sleepers every 0.65 m and two rails at the Indian broad gauge of 1.676 m. One track per Overture rail segment. No rolling stock (the plan listed it as optional; skipped to avoid distraction).
+- **Triangle budget:** kerb skirts only on major roads, 10 m sampling. Roads are about 0.42M triangles (a 6 m step with skirts everywhere was 1.7M and cost about 5 fps).
+- **S4 bright patch (not a bug):** the bright blur on the soil in S4 is real. The Sentinel-2 image has white rooftops or paving there (117 pixels above 200 within 150 m), and it is kept as data.
+- **Integrity:** roads are excluded from the terrain map check. The check is unchanged: ΔE76 3.58, chroma 1.035, hue −4.1°.
+
 ## 2026-12-05 – Phase 3.4: ground detail (display only, luminance-only texture)
 
 - **Colour source unchanged:** the terrain colour is still only the Sentinel-2 true-colour composite (the existing 2× Lanczos display upsample from Phase 2). The new `UrbanLens/Ground` shader multiplies it by a greyscale detail value with mean 1. Hue and mean brightness come from the satellite; only small-scale grain and relief are added.

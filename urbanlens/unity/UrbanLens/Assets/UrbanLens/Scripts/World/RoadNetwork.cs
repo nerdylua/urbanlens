@@ -8,7 +8,11 @@ namespace UrbanLens.World
     /// <summary>
     /// Road and rail ribbons from Overture transportation segments (OpenStreetMap-derived), draped on
     /// the DEM surface. Widths are nominal per class (prepare_vectors.py ROAD_WIDTH), not surveyed.
-    /// Vertex colour r = class index / 14 (for shading major vs minor roads); UV0 = (across 0..1, metres along).
+    /// Vertex colour r = class index / 14, g = width / 32 m, b = per-segment hash.
+    /// UV0 = (across: 0..1 on the top surface, below 0 / above 1 on the side skirts; metres along).
+    /// Side skirts hide the lift above the DEM: vertical kerbs for major roads (motorway..secondary), sloped ballast shoulders for rail.
+    /// Major classes sit slightly higher than minor ones so overlapping ribbons at junctions resolve by class
+    /// instead of z-fighting.
     /// </summary>
     public static class RoadNetwork
     {
@@ -35,7 +39,7 @@ namespace UrbanLens.World
 
         /// <summary>Builds ribbon meshes (split to stay small) for segments whose class passes the filter.</summary>
         public static List<Mesh> Build(List<Segment> segs, System.Func<int, bool> classFilter, GeoTerrain terrain,
-                                       float lift, float maxStep, string name)
+                                       float lift, float maxStep, string name, float shoulder = 0f)
         {
             var meshes = new List<Mesh>();
             var v = new List<Vector3>(); var col = new List<Color>(); var uv = new List<Vector2>(); var tri = new List<int>();
@@ -64,31 +68,64 @@ namespace UrbanLens.World
                 if (dense.Count < 2) continue;
 
                 float half = s.Width * 0.5f, along = 0f;
-                var c = new Color(s.Class / 14f, 0, 0, 1);
-                int start = v.Count;
-                for (int k = 0; k < dense.Count; k++)
+                float hash = Hash(s.Pts[0]);
+                // Junction order: motorway..tertiary on top, then residential/service, then tracks/paths.
+                float classLift = s.Class <= 4 ? 0.08f : (s.Class >= 9 && s.Class <= 12 ? -0.06f : 0f);
+                float segLift = lift + classLift + hash * 0.03f;
+                var c = new Color(s.Class / 14f, s.Width / 32f, hash, 1);
+                int start = v.Count, n = dense.Count;
+                var left = new Vector3[n]; var right = new Vector3[n]; var ln = new Vector2[n]; var alongs = new float[n];
+                for (int k = 0; k < n; k++)
                 {
-                    Vector2 prev = dense[Mathf.Max(0, k - 1)], next = dense[Mathf.Min(dense.Count - 1, k + 1)];
+                    Vector2 prev = dense[Mathf.Max(0, k - 1)], next = dense[Mathf.Min(n - 1, k + 1)];
                     Vector2 dir = (next - prev).normalized;
                     Vector2 side = new Vector2(-dir.y, dir.x) * half; // left side
                     Vector2 p = dense[k];
                     if (k > 0) along += Vector2.Distance(dense[k - 1], p);
                     Vector2 l = p + side, r = p - side;
-                    v.Add(new Vector3(l.x, terrain.HeightAt(l.x, l.y) + lift, l.y));
-                    v.Add(new Vector3(r.x, terrain.HeightAt(r.x, r.y) + lift, r.y));
+                    left[k] = new Vector3(l.x, terrain.SurfaceHeightAt(l.x, l.y) + segLift, l.y);
+                    right[k] = new Vector3(r.x, terrain.SurfaceHeightAt(r.x, r.y) + segLift, r.y);
+                    ln[k] = new Vector2(-dir.y, dir.x); alongs[k] = along;
+                    v.Add(left[k]); v.Add(right[k]);
                     col.Add(c); col.Add(c);
                     uv.Add(new Vector2(0, along)); uv.Add(new Vector2(1, along));
                 }
-                for (int k = 0; k < dense.Count - 1; k++)
+                for (int k = 0; k < n - 1; k++)
                 {
                     int a = start + k * 2; // a = left, a+1 = right, next pair a+2, a+3
                     tri.Add(a); tri.Add(a + 2); tri.Add(a + 1);
                     tri.Add(a + 1); tri.Add(a + 2); tri.Add(a + 3);
+                }
+                // Skirts: separate vertices so they get their own (side-facing) normals.
+                float skirtU = shoulder > 0 ? -0.4f : -0.1f;
+                bool skirts = shoulder > 0 || s.Class <= 3;   // kerbs on major roads only (triangle budget)
+                for (int sd = 0; sd < (skirts ? 2 : 0); sd++)
+                {
+                    float sgn = sd == 0 ? 1f : -1f;
+                    int sStart = v.Count;
+                    for (int k = 0; k < n; k++)
+                    {
+                        Vector3 top = sd == 0 ? left[k] : right[k];
+                        Vector2 o = ln[k] * (sgn * shoulder);
+                        float bx = top.x + o.x, bz = top.z + o.y;
+                        v.Add(top); v.Add(new Vector3(bx, terrain.SurfaceHeightAt(bx, bz) - 0.3f, bz));
+                        col.Add(c); col.Add(c);
+                        float u0 = sd == 0 ? 0f : 1f, u1 = sd == 0 ? skirtU : 1f - skirtU;
+                        uv.Add(new Vector2(u0, alongs[k])); uv.Add(new Vector2(u1, alongs[k]));
+                    }
+                    for (int k = 0; k < n - 1; k++)
+                    {
+                        int a = sStart + k * 2; // a = top, a+1 = bottom
+                        if (sd == 0) { tri.Add(a); tri.Add(a + 1); tri.Add(a + 2); tri.Add(a + 2); tri.Add(a + 1); tri.Add(a + 3); }
+                        else { tri.Add(a); tri.Add(a + 2); tri.Add(a + 1); tri.Add(a + 2); tri.Add(a + 3); tri.Add(a + 1); }
+                    }
                 }
                 if (v.Count > 500000) Flush();
             }
             Flush();
             return meshes;
         }
+
+        static float Hash(Vector2 p) => Mathf.Abs(Mathf.Sin(p.x * 12.9898f + p.y * 78.233f) * 43758.5453f) % 1f;
     }
 }

@@ -1,0 +1,10 @@
+{
+ "ortho_size_m": 14.280000000000001,
+ "center_height_m": 7.0,
+ "top_center_blender_xy": [
+  0.0922551155090332,
+  0.4864845275878906
+ ],
+ "tree_height_m": 14.0,
+ "note": "front: camera at -Y looking +Y; side: at +X looking -X; top: looking -Z at top_center"
+}

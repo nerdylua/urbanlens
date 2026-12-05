@@ -5,7 +5,7 @@ so no large-scale blotches repeat. The shader multiplies the Sentinel-2 colour b
 hue and mean brightness are kept and only small-scale texture is added near the camera.
 
 Outputs (into the Unity project):
-  Assets/ThirdParty/PolyHaven/GroundTextures/ground_detail_1k.png   R = grass/rock, G = bare soil, B = urban gravel/concrete
+  Assets/ThirdParty/PolyHaven/GroundTextures/ground_detail_1k.png   R = grass/rock, G = bare soil, B = urban gravel/concrete (also rail ballast), A = asphalt (roads)
   Assets/ThirdParty/PolyHaven/GroundTextures/<id>_nor_gl_1k.jpg     normal maps, copied as-is
   Assets/UrbanLens/Textures/ground_mask_<year>.png                 R = built-up, G = vegetation, B = water (real classes)
 """
@@ -39,8 +39,9 @@ def detail(path: Path) -> np.ndarray:
 def main() -> None:
     OUT_TX.mkdir(parents=True, exist_ok=True)
     chans = [detail(RAW / f"{i}_diff_1k.jpg") for i in IDS]
+    chans.append(detail(RAW / "aerial_asphalt_01_diff_1k.jpg"))
     packed = np.stack(chans, -1)
-    Image.fromarray((packed * 255 + 0.5).astype(np.uint8), "RGB").save(OUT_TX / "ground_detail_1k.png")
+    Image.fromarray((packed * 255 + 0.5).astype(np.uint8), "RGBA").save(OUT_TX / "ground_detail_1k.png")
     for i in IDS:
         shutil.copy(RAW / f"{i}_nor_gl_1k.jpg", OUT_TX / f"{i}_nor_gl_1k.jpg")
     print("detail means", [round(float(c.mean()), 3) for c in chans], "std", [round(float(c.std()), 3) for c in chans])

@@ -3,7 +3,7 @@ public static class Diag {
     public static string Trees(float yaw, float pitch, float dist, float px, float pz) {
         var o = Object.FindFirstObjectByType<UrbanLens.Camera.OrbitCamera>();
         o.SetView(yaw, pitch, dist, new Vector2(px, pz));
-        var tf = Object.FindFirstObjectByType<UrbanLens.World.TreeField>();
+        var tf = Object.FindFirstObjectByType<UrbanLens.World.UrbanLensWorld>().GetComponent<UrbanLens.World.TreeField>();
         var t = typeof(UrbanLens.World.TreeField); var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         t.GetMethod("Rebucket", f).Invoke(tf, new object[] { Camera.main.transform.position });
         int n(string name) => ((System.Collections.Generic.List<Matrix4x4>)t.GetField(name, f).GetValue(tf)).Count;
