@@ -203,6 +203,13 @@ public static class Phase4Holo
         return UrbanLens.Dev.LookdevRunner.Begin(tag, 1600, 900, string.IsNullOrEmpty(only) ? null : only);
     }
 
+    /// Play Mode: as Shoot, at any resolution (College tier 4K captures).
+    public static string ShootAt(string tag, string what, int width, int height)
+    {
+        Show(what, 2025, 0);
+        return UrbanLens.Dev.LookdevRunner.Begin(tag, width, height, null);
+    }
+
     /// Play Mode: mask fidelity renders. For each class and year, render ONLY the hologram (styled, as shown to
     /// users) top-down orthographic over the exact grid at 3 px per 10 m cell, into Screenshots/holo_fidelity/<tag>/.
     /// pipeline/phase4/mask_fidelity.py compares the lit cells with the source masks.

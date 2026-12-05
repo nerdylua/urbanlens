@@ -1,4 +1,4 @@
-# College GPU session checklist (Phase 3.9)
+# College GPU session checklist (Phase 3.9, Phase 4 steps added)
 
 Everything that needs the strong campus GPU. On the laptop (Intel Iris Xe) the College tier renders correctly but
 slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures wait for this session.
@@ -28,8 +28,14 @@ slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures w
 5. Run the integrity check on the College tier:
    `Lookdev.MapCheck ["p3_college_mapcheck"]`, then `python pipeline/phase3/map_check.py p3_college_mapcheck`. Expect ΔE76 ≈ 3.6 and chroma ≈ 1.03. The College tier must not change the map colours.
 6. Record S1–S6 fps from `stats.json`. Target is ≥ 30 fps at 4K on S1–S3; if lower, lower MSAA to 2× first.
-7. Capture the cinematic (Phase 6 deliverable, see `reports/phase4_plan.md`) on this tier.
-8. Copy `Screenshots/lookdev/p3_college_4k/` and the cinematic back to the laptop. Screenshots are not in git.
+7. Cinematic: Phase 6, not built yet. Skip it in this session.
+8. Phase 4 overlays at 4K: `unity command script run --file AgentScripts/Phase4Holo.cs --entry Phase4Holo.ShootAt --args '["p4_college_4k","all",3840,2160]'`.
+   Repeat with `"change"` in place of `"all"` (tag `p4_college_4k_change`). Output goes to `Screenshots/lookdev/<tag>/`.
+9. Phase 4 integrity on the College tier (it must match the laptop exactly):
+   - `Phase4Holo.Fidelity ["college",0]`, then `python pipeline/phase4/mask_fidelity.py college`. Expect IoU 1.00000 on all 8 lines.
+   - `Phase4Holo.WipeCheck ["college_all","all"]`, then `python pipeline/phase4/wipe_check.py college_all`. Expect PASS on both sides.
+10. Interactive check at 4K: press `T` (transition), `Y` (wipe, then drag), `X` (change view) and `N` (annotations), and note any stutter.
+11. Copy `Screenshots/lookdev/p3_college_4k/`, `p4_college_4k*/` and the cinematic back to the laptop. Screenshots are not in git.
 
 ## Not needed on the college GPU
 - Data pipeline and Blender steps: all outputs are already committed to the Unity project.
