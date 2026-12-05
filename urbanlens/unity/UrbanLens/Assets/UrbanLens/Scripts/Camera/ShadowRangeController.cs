@@ -12,7 +12,10 @@ namespace UrbanLens.Camera
     [RequireComponent(typeof(OrbitCamera))]
     public class ShadowRangeController : MonoBehaviour
     {
+        [Tooltip("College tier: shadow distance = orbit distance x this.")]
         [SerializeField] private float distanceFactor = 3.2f;
+        [Tooltip("Laptop tier (Phase 3.9): shorter range; far shadows of km-away buildings are sub-pixel anyway.")]
+        [SerializeField] private float laptopDistanceFactor = 1.4f;
         [SerializeField] private float minShadowDistance = 350f;
         [SerializeField] private float maxShadowDistance = 24000f;
 
@@ -27,7 +30,8 @@ namespace UrbanLens.Camera
             var rp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (rp != asset) { Restore(); asset = rp; original = rp != null ? rp.shadowDistance : -1f; }
             if (asset == null || orbit == null) return;
-            float want = Mathf.Clamp(orbit.Distance * distanceFactor, minShadowDistance, maxShadowDistance);
+            float k = Core.QualityTier.Current == Core.QualityTier.Tier.College ? distanceFactor : laptopDistanceFactor;
+            float want = Mathf.Clamp(orbit.Distance * k, minShadowDistance, maxShadowDistance);
             if (Mathf.Abs(asset.shadowDistance - want) > want * 0.05f) asset.shadowDistance = want;
         }
 

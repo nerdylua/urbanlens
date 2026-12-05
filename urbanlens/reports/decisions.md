@@ -5,6 +5,24 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.9: performance and render tiers (no change to data or colours)
+
+- **Profiling (Laptop tier, Iris Xe, 1600×900):** each feature was switched on and off around S1–S3, interleaving runs because run-to-run variance is about ±4 fps.
+  - Main-light shadows and buildings dominated.
+  - At overview distances the shadow range covered the whole 10 km board, so the 0.7M-triangle far-LOD buildings were drawn into all 4 cascades.
+  - Tilt-shift DOF, SSAO and water cost ≤ 1–3 fps each.
+- **Laptop tier changes:**
+  - 2 shadow cascades instead of 4.
+  - Shadow range 1.4 × the camera distance instead of 3.2 × (`ShadowRangeController`, per tier).
+  - At S1 that still covers about 15 km. The shadows of buildings several km away were sub-pixel anyway; the before/after sheet shows no visible difference.
+- **Result:** S1–S6 run at 35/36/44/32/39/34 fps (were 26/24/37/24/31/24). The plan's targets are met (S1/S2 ≥ 30, S3 ≥ 24).
+- **College tier (unchanged from 3.0, confirmed):**
+  - MSAA 4×, 8192 shadows with 4 cascades at 3.2 × range, full-res SSAO, 64-sample tilt-shift DOF, tree LODs at 260/700 m with mid-LOD shadows.
+  - A 4K shot entry point was added (`Lookdev.ShootAt`).
+  - On the laptop it renders correctly but slowly (19 fps on S3, 5 fps on S4), so final 4K captures and the cinematic happen in the college session (`reports/college_session_checklist.md`).
+- **Not done:** no reflection upgrade for water on the College tier (see 3.7); URP 17 has no built-in SSR, and planar reflection was judged not worth it for small lakes seen at oblique angles.
+- **Integrity:** map check unchanged: ΔE76 3.58, chroma 1.035, hue −4.1°.
+
 ## 2026-12-05 – Phase 3.8: plinth, cut-section strata and cartographic furniture (display only)
 
 - **Plinth (presentation only, `DioramaPlinth.cs`):** an ebonised-wood base 120 m high (Poly Haven `wood_table_001`, darkened to 12% linear), extending 160 m beyond the model on the W/E/N sides and 900 m as an apron on the south (front) side.

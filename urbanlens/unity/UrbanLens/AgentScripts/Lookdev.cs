@@ -13,6 +13,16 @@ public static class Lookdev
         return UrbanLens.Dev.LookdevRunner.Begin(tag);
     }
 
+    /// Same shots at a chosen resolution, e.g. 3840 x 2160 on the College tier (college session checklist).
+    public static string ShootAt(string tag, int width, int height)
+    {
+        var m = Object.FindFirstObjectByType<UrbanLens.Core.StudyAreaManager>();
+        if (m != null)
+            foreach (UrbanLens.Core.LandCoverClass c in System.Enum.GetValues(typeof(UrbanLens.Core.LandCoverClass)))
+                m.SetLayerVisible(c, false);
+        return UrbanLens.Dev.LookdevRunner.Begin(tag, width, height);
+    }
+
     public static string Tier(string name)
     {
         UrbanLens.Core.QualityTier.Set(name == "College" ? UrbanLens.Core.QualityTier.Tier.College : UrbanLens.Core.QualityTier.Tier.Laptop);
