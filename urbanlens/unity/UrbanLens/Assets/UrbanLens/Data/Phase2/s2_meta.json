@@ -1,0 +1,70 @@
+{
+  "source": "Earth Search STAC sentinel-2-l2a 'visual' (TCI) COGs, AWS Open Data",
+  "compositing": "per-pixel median of up to 6 scenes with eo:cloud_cover < 10%",
+  "purpose": "display texture only; classification used the GEE S2_SR_HARMONIZED composite",
+  "licence": "Contains modified Copernicus Sentinel data [2018, 2025], processed by ESA",
+  "2018": [
+    {
+      "id": "S2B_43PGQ_20180223_1_L2A",
+      "date": "2018-02-23",
+      "cloud_cover": 0.001236
+    },
+    {
+      "id": "S2A_43PGQ_20180129_0_L2A",
+      "date": "2018-01-29",
+      "cloud_cover": 0.068335
+    },
+    {
+      "id": "S2A_43PGQ_20180218_0_L2A",
+      "date": "2018-02-18",
+      "cloud_cover": 0.110078
+    },
+    {
+      "id": "S2B_43PGQ_20180305_0_L2A",
+      "date": "2018-03-05",
+      "cloud_cover": 0.300422
+    },
+    {
+      "id": "S2A_43PGQ_20180320_1_L2A",
+      "date": "2018-03-20",
+      "cloud_cover": 0.486023
+    },
+    {
+      "id": "S2B_43PGQ_20180203_0_L2A",
+      "date": "2018-02-03",
+      "cloud_cover": 0.960359
+    }
+  ],
+  "2025": [
+    {
+      "id": "S2B_43PGQ_20250206_0_L2A",
+      "date": "2025-02-06",
+      "cloud_cover": 9.8e-05
+    },
+    {
+      "id": "S2B_43PGQ_20250216_0_L2A",
+      "date": "2025-02-16",
+      "cloud_cover": 0.000141
+    },
+    {
+      "id": "S2A_43PGQ_20250315_0_L2A",
+      "date": "2025-03-15",
+      "cloud_cover": 0.000289
+    },
+    {
+      "id": "S2B_43PGQ_20250226_0_L2A",
+      "date": "2025-02-26",
+      "cloud_cover": 0.000372
+    },
+    {
+      "id": "S2C_43PGQ_20250221_0_L2A",
+      "date": "2025-02-21",
+      "cloud_cover": 0.000654
+    },
+    {
+      "id": "S2C_43PGQ_20250211_0_L2A",
+      "date": "2025-02-11",
+      "cloud_cover": 0.001635
+    }
+  ]
+}

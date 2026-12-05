@@ -1,0 +1,51 @@
+{
+  "buildings": {
+    "src": [
+      235,
+      64302,
+      1095
+    ],
+    "in_ward": 17984,
+    "present2018": 16125,
+    "dropped": 2138,
+    "written": 65632,
+    "height_m": {
+      "min": 3.0,
+      "median": 9.600000000000001,
+      "p95": 12.8,
+      "max": 105.0
+    }
+  },
+  "roads": {
+    "written": 21074,
+    "classes": [
+      "motorway",
+      "trunk",
+      "primary",
+      "secondary",
+      "tertiary",
+      "residential",
+      "living_street",
+      "unclassified",
+      "service",
+      "track",
+      "footway",
+      "path",
+      "steps",
+      "rail",
+      "other"
+    ]
+  },
+  "ward_outline_vertices": 1441,
+  "sources": {
+    "buildings": "Overture Maps buildings (OSM, Google Open Buildings, Microsoft ML Buildings)",
+    "roads": "Overture Maps transportation segments (OSM)",
+    "heights": "GHSL GHS-BUILT-H ANBH E2018 R2023A 100 m (JRC, CC BY 4.0)"
+  },
+  "height_source_codes": {
+    "0": "Overture attribute (real)",
+    "1": "GHSL 100 m average +/-25% per building (illustrative per building)",
+    "2": "default one storey (illustrative)"
+  },
+  "present2018": "derived from project 2018 built-up classification (unverified), not an observed date"
+}

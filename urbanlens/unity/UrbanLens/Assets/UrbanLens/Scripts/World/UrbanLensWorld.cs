@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UrbanLens.Core;
+
+namespace UrbanLens.World
+{
+    /// <summary>
+    /// Builds the real-data scene base at load time (1 unit = 1 m, ward bbox centred on the origin):
+    /// DEM terrain with the Sentinel-2 true-colour image, diorama sides, Overture buildings and roads,
+    /// and drapes the classification layers onto the terrain. Generated objects are never saved into
+    /// the scene (HideFlags.DontSave), so the scene file stays small and the data files stay the source.
+    /// </summary>
+    [ExecuteAlways]
+    public class UrbanLensWorld : MonoBehaviour
+    {
+        private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+
+        [Header("Data (Assets/UrbanLens/Data/Phase2)")]
+        [SerializeField] private TextAsset demBytes;
+        [SerializeField] private TextAsset buildingBytes;
+        [SerializeField] private TextAsset roadBytes;
+        [SerializeField] private Texture2D ground2018;
+        [SerializeField] private Texture2D ground2025;
+
+        [Header("Materials")]
+        [SerializeField] private Material groundMaterial;
+        [SerializeField] private Material skirtMaterial;
+        [SerializeField] private Material buildingMaterial;
+        [SerializeField] private Material roadMaterial;
+        [SerializeField] private Material railMaterial;
+
+        [Header("Build settings")]
+        [SerializeField, Range(1, 8)] private int terrainStep = 2;
+        [SerializeField, Range(1f, 5f)] private float exaggeration = 1.5f;
+        [SerializeField] private float skirtDepth = 150f;
+        [SerializeField, Range(1, 16)] private int buildingChunks = 8;
+        [SerializeField] private bool buildInEditMode = true;
+
+        [Header("Links to the existing visualisation")]
+        [SerializeField] private StudyAreaManager manager;
+        [SerializeField] private GameObject legacyGround;
+        [SerializeField] private float overlayLift = 3f;
+        [SerializeField] private TreeField trees;
+
+        private Transform root;
+        private Renderer groundRenderer;
+        private readonly List<Renderer> newBuildings = new List<Renderer>();
+        private MaterialPropertyBlock block;
+        private List<BuildingRecord> buildingCache;
+        private List<RoadNetwork.Segment> roadCache;
+
+        public GeoTerrain Terrain { get; private set; }
+        public float Exaggeration => exaggeration;
+        public bool IsBuilt => root != null;
+        public int BuildingCount { get; private set; }
+        public int NewBuildingCount { get; private set; }
+
+        private void OnEnable()
+        {
+            if (!Application.isPlaying && !buildInEditMode) return;
+            Build();
+            if (manager != null) manager.StateChanged += ApplyState;
+        }
+
+        private void OnDisable()
+        {
+            if (manager != null) manager.StateChanged -= ApplyState;
+            Clear();
+        }
+
+        [ContextMenu("Rebuild")]
+        public void Build()
+        {
+            Clear();
+            if (demBytes == null) { Debug.LogError("[UrbanLens] UrbanLensWorld: DEM bytes not assigned."); return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            Terrain = new GeoTerrain(demBytes.bytes, terrainStep);
+            Terrain.SetExaggeration(exaggeration);
+
+            var go = new GameObject("Generated World (not saved)") { hideFlags = HideFlags.DontSave };
+            root = go.transform;
+            root.SetParent(transform, false);
+
+            groundRenderer = AddMesh("Terrain", Terrain.BuildSurface("TerrainSurface"), groundMaterial, true);
+            AddMesh("DioramaSides", Terrain.BuildSkirt(skirtDepth), skirtMaterial, false);
+
+            if (roadBytes != null)
+            {
+                roadCache ??= RoadNetwork.Load(roadBytes.bytes);
+                foreach (var m in RoadNetwork.Build(roadCache, c => c != RoadNetwork.RailClass, Terrain, 0.6f, 15f, "Roads"))
+                    AddMesh(m.name, m, roadMaterial, false, castShadows: false);
+                foreach (var m in RoadNetwork.Build(roadCache, c => c == RoadNetwork.RailClass, Terrain, 0.9f, 15f, "Rail"))
+                    AddMesh(m.name, m, railMaterial, false, castShadows: false);
+            }
+
+            if (buildingBytes != null)
+            {
+                buildingCache ??= BuildingField.Load(buildingBytes.bytes);
+                BuildingCount = buildingCache.Count;
+                var persistent = BuildingField.BuildChunks(buildingCache, b => !b.InWard || b.Present2018, Terrain, buildingChunks, "Buildings_Persistent");
+                var added = BuildingField.BuildChunks(buildingCache, b => b.InWard && !b.Present2018, Terrain, buildingChunks, "Buildings_NewSince2018");
+                NewBuildingCount = 0;
+                foreach (var b in buildingCache) if (b.InWard && !b.Present2018) NewBuildingCount++;
+                foreach (var m in persistent) AddMesh(m.name, m, buildingMaterial, false);
+                foreach (var m in added) newBuildings.Add(AddMesh(m.name, m, buildingMaterial, false));
+            }
+
+            if (Application.isPlaying) DrapeOverlays();
+            ApplyState();
+            Debug.Log($"[UrbanLens] World built in {sw.ElapsedMilliseconds} ms: DEM {Terrain.MinElevationM:F0}-{Terrain.MaxElevationM:F0} m, " +
+                      $"{BuildingCount} buildings ({NewBuildingCount} in-ward not on 2018 built-up), x{exaggeration} relief.");
+        }
+
+        private float pendingExaggeration = -1f;
+        private float pendingSince;
+
+        /// <summary>Requests a new exaggeration; the rebuild runs once the value stops changing (slider drags).</summary>
+        public void SetExaggeration(float value)
+        {
+            pendingExaggeration = Mathf.Clamp(value, 1f, 5f);
+            pendingSince = Time.realtimeSinceStartup;
+        }
+
+        private void Update()
+        {
+            if (pendingExaggeration < 0f || Time.realtimeSinceStartup - pendingSince < 0.35f) return;
+            exaggeration = pendingExaggeration;
+            pendingExaggeration = -1f;
+            Build();
+        }
+
+        private void Clear()
+        {
+            newBuildings.Clear();
+            if (root == null) return;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh != null) DestroyImmediate(mf.sharedMesh);
+            DestroyImmediate(root.gameObject);
+            root = null;
+        }
+
+        private Renderer AddMesh(string name, Mesh mesh, Material mat, bool receiveOnly, bool castShadows = true)
+        {
+            mesh.hideFlags = HideFlags.DontSave;
+            var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = castShadows && !receiveOnly
+                ? UnityEngine.Rendering.ShadowCastingMode.On
+                : UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+
+        /// <summary>Puts the existing classification layers on draped copies of the terrain (Play Mode only).</summary>
+        private void DrapeOverlays()
+        {
+            if (manager == null) return;
+            if (legacyGround != null) legacyGround.SetActive(false);
+            float lift = overlayLift;
+            foreach (LandCoverClass c in System.Enum.GetValues(typeof(LandCoverClass)))
+            {
+                var layer = manager.GetLayer(c);
+                if (layer == null) continue;
+                var mesh = Terrain.BuildSurface($"Overlay_{c}", lift += 0.5f);
+                mesh.hideFlags = HideFlags.DontSave;
+                var t = layer.transform;
+                t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = Vector3.one;
+                t.GetComponent<MeshFilter>().sharedMesh = mesh;
+            }
+            var combined = manager.CombinedObject;
+            if (combined != null && combined.TryGetComponent<MeshFilter>(out var cmf))
+            {
+                var mesh = Terrain.BuildSurface("Overlay_Combined", lift + 0.5f);
+                mesh.hideFlags = HideFlags.DontSave;
+                var t = combined.transform;
+                t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = Vector3.one;
+                cmf.sharedMesh = mesh;
+            }
+        }
+
+        private void ApplyState()
+        {
+            var year = manager != null ? manager.Year : OverlayLayerController.Year.Y2025;
+            bool is2018 = year == OverlayLayerController.Year.Y2018;
+            if (groundRenderer != null)
+            {
+                block ??= new MaterialPropertyBlock();
+                groundRenderer.GetPropertyBlock(block);
+                var tex = is2018 ? ground2018 : ground2025;
+                if (tex != null) block.SetTexture(BaseMapId, tex);
+                groundRenderer.SetPropertyBlock(block);
+            }
+            foreach (var r in newBuildings) if (r != null) r.enabled = !is2018;
+            if (trees != null) trees.YearMask = is2018 ? 1 : 2;
+        }
+    }
+}

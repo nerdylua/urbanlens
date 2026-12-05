@@ -1,0 +1,12 @@
+# Third-party assets and data
+
+## 3D assets
+| Asset | Source | Author | Licence | Changes |
+|---|---|---|---|---|
+| Jacaranda Tree (`PolyHaven/JacarandaTree`) | https://polyhaven.com/a/jacaranda_tree | Rico Cilliers, Rob Tuytel | CC0 | Game LODs made in Blender: LOD_A (~52k faces) and LOD_B (~12k faces) keep the main trunk/branch island (decimated) and a random 2.5% / 0.5% of leaf clusters scaled x3 / x6. Impostor images rendered from LOD0. |
+
+## Geodata (see `Assets/UrbanLens/Data/Phase2/*meta*.json` and `reports/decisions.md`)
+- Copernicus DEM GLO-30: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.
+- Sentinel-2 imagery: contains modified Copernicus Sentinel data [2018, 2025], processed by ESA (via Element 84 Earth Search, AWS Open Data).
+- Buildings and roads: (c) Overture Maps Foundation; OpenStreetMap contributors (ODbL); Google Open Buildings (CC BY 4.0); Microsoft Global ML Building Footprints (ODbL).
+- Building heights: GHSL GHS-BUILT-H R2023A, European Commission JRC (CC BY 4.0).

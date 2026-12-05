@@ -1,0 +1,20 @@
+{
+  "source": "Copernicus DEM GLO-30 (DSM), AWS Open Data",
+  "tiles": [
+    "Copernicus_DSM_COG_10_N12_00_E077_00_DEM"
+  ],
+  "native_resolution_m": 30,
+  "resampled_to_m": 10,
+  "resampling": "bilinear",
+  "crs": "EPSG:32643",
+  "grid": [
+    920,
+    980
+  ],
+  "min_elev_m": 735.16,
+  "max_elev_m": 941.54,
+  "mean_elev_m": 821.93,
+  "heightmap": "dem_height_1025.r16 (uint16 LE, 1025x1025, row0=south, 0..65535 -> min..max)",
+  "note": "DSM: includes building and canopy heights at 30 m; not a bare-earth DTM.",
+  "licence": "Copernicus DEM licence; (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA"
+}

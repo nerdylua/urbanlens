@@ -1,0 +1,9 @@
+{
+  "ortho_size_m": 24.905390396118165,
+  "center_height_m": 9.734437942504883,
+  "tree_zmin_m": -0.146615132689476,
+  "tree_height_m": 19.468875885009766,
+  "tree_width_m": 24.417049407958984,
+  "tree_depth_m": 19.15457534790039,
+  "note": "impostor_0 looks along +Y (front), impostor_1 along -X (side). Quad of ortho_size x ortho_size centred at center_height above the origin."
+}
