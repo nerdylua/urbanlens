@@ -455,6 +455,7 @@ GameObject:
   - component: {fileID: 632778128}
   - component: {fileID: 632778127}
   - component: {fileID: 632778129}
+  - component: {fileID: 632778130}
   m_Layer: 0
   m_Name: UrbanLensWorld
   m_TagString: Untagged
@@ -491,7 +492,7 @@ MonoBehaviour:
   waterLift: 0.2
   terrainStep: 2
   exaggeration: 1.5
-  skirtDepth: 150
+  skirtDepth: 340
   buildingDetailScreenHeight: 0.35
   buildingChunks: 12
   buildInEditMode: 1
@@ -581,6 +582,26 @@ MonoBehaviour:
   castShadows: 1
   impostorOnly: 0
   impostorShadows: 0
+--- !u!114 &632778130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c22a3ae3cc88c646ac4d8ef94f74f13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.DioramaPlinth
+  world: {fileID: 632778127}
+  baseMaterial: {fileID: 2100000, guid: 244053b8dc2df904dae247c9e3409360, type: 2}
+  apronMaterial: {fileID: 2100000, guid: 2a0d20ff736356f488959f5878054a33, type: 2}
+  height: 120
+  overhang: 160
+  apron: 900
+  chamfer: 25
+  woodTile: 1500
 --- !u!1 &690539570
 GameObject:
   m_ObjectHideFlags: 0

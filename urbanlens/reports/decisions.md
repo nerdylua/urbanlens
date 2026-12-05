@@ -5,6 +5,25 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.8: plinth, cut-section strata and cartographic furniture (display only)
+
+- **Plinth (presentation only, `DioramaPlinth.cs`):** an ebonised-wood base 120 m high (Poly Haven `wood_table_001`, darkened to 12% linear), extending 160 m beyond the model on the W/E/N sides and 900 m as an apron on the south (front) side.
+  - It has a 25 m chamfered top edge and a shadow-line foot.
+  - The model's skirt now goes 340 m below the lowest terrain (was 150 m), so about 220 m or more of cut-section wall shows above the plinth.
+  - The table moved down with it. Camera shots are unaffected (they follow the terrain).
+- **Cut-section walls are ILLUSTRATIVE geology** (`UrbanLens/Strata`): a generic Bengaluru profile, not borehole or survey data.
+  - Layers from the top: topsoil (to 8 m), red lateritic soil with pale mottles (to 55 m), saprolite / weathered gneiss with relict banding (to 125 m), then banded and jointed Peninsular Gneiss bedrock.
+  - Thicknesses are exaggerated about 5–10× so the layers read at model scale; real red soil and saprolite on the Bengaluru plateau are a few metres to a few tens of metres thick.
+  - Layer depths follow the terrain surface along each wall, with wavy boundaries.
+- **Cartographic furniture is DATA-TRUE** (brass inlays on the apron, baked by `pipeline/phase3/prep_plinth.py`):
+  - Scale bar: 2,000 m at true length in 500 m segments, labelled "horizontal, true". The horizontal scale is never exaggerated (1 unit = 1 m). Vertical relief is exaggerated, and the dashboard reports by how much.
+  - North arrow: points to TRUE north, which is 0.56° west of the UTM 43N grid north (+z) at the ward centre (77.507 E, 12.882 N; meridian convergence computed with pyproj).
+  - Nameplate: "BBMP Ward 35 · Hemmigepura / Bengaluru · Karnataka", plus the data line "Land cover 2018–2025 · Sentinel-2 L2A · Copernicus DEM GLO-30 · UTM 43N".
+  - Fonts: Cinzel and IBM Plex Sans (SIL OFL 1.1).
+- **Not done (optional in the plan):** tabletop props (pencil, ruler, rolled map), left out to keep the hero framing clean.
+- **Integrity:** the plinth and walls are outside the terrain map check, which is unchanged: ΔE76 3.58, chroma 1.035, hue −4.1°.
+- **Performance:** 26/24/37/24/31/24 fps for S1–S6, within run-to-run variance of 3.7 (the plinth is 2 meshes and about 100 triangles).
+
 ## 2026-12-05 – Phase 3.7: water surfaces (display only; extent and colour are data)
 
 - **Extent is the project's own water class** (`unity_inputs/water_<year>.png`, NDWI > 0.3), switched with the 2018/2025 toggle. It keeps the classification's caveats, for example the flooded quarry is real water, not a lake.
