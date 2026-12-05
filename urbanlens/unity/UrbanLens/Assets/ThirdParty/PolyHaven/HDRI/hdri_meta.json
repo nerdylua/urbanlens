@@ -1,0 +1,47 @@
+{
+  "brown_photostudio_02": {
+    "key_elevation_deg": 37.4,
+    "key_azimuth_src_deg": -39.3,
+    "rotated_to_azimuth_deg": 135.0,
+    "column_shift": 1056,
+    "key_rgb": [
+      1.0,
+      0.9539999961853027,
+      0.902999997138977
+    ],
+    "peak_luminance": 110.6,
+    "mean_luminance": 0.714,
+    "source": "https://polyhaven.com/a/brown_photostudio_02",
+    "licence": "CC0"
+  },
+  "kloofendal_48d_partly_cloudy_puresky": {
+    "key_elevation_deg": 47.9,
+    "key_azimuth_src_deg": -34.2,
+    "rotated_to_azimuth_deg": 135.0,
+    "column_shift": 1086,
+    "key_rgb": [
+      0.9729999899864197,
+      1.0,
+      0.9269999861717224
+    ],
+    "peak_luminance": 72558.8,
+    "mean_luminance": 0.674,
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "licence": "CC0"
+  },
+  "studio_small_08": {
+    "key_elevation_deg": 18.5,
+    "key_azimuth_src_deg": -54.8,
+    "rotated_to_azimuth_deg": 135.0,
+    "column_shift": 968,
+    "key_rgb": [
+      0.871999979019165,
+      0.8640000224113464,
+      1.0
+    ],
+    "peak_luminance": 102.0,
+    "mean_luminance": 0.684,
+    "source": "https://polyhaven.com/a/studio_small_08",
+    "licence": "CC0"
+  }
+}

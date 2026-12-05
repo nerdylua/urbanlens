@@ -5,6 +5,36 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.0–3.2: presentation environment, lighting, grading and miniature optics (display only)
+
+**Scope:** presentation of the 3D model only. No data layer, statistic or classification changes.
+Plan: `reports/phase3_plan.md`. Lookdev sheets: `reports/phase3_lookdev/`.
+
+**Environment (user choice at check-in 1: "A, warm studio"):** the model stands on a wooden table in a studio,
+lit by a Poly Haven HDRI (`brown_photostudio_02`, CC0), with the wood texture `wood_table_001` (CC0). Gallery-pedestal
+and outdoor presets remain available. The HDRIs are rotated so their key light comes from the north-west, matching
+the directional light (`pipeline/phase3/prep_hdri.py`). The table, room and light direction are staging, not data.
+
+**Optics:** a depth-based miniature depth of field (`TiltShiftDOF.shader`) blurs what is nearer or farther than
+the orbit focus point. It is an optical effect only; it is switched off for the map check below and can be
+switched off in the app.
+
+**Grading and integrity check:** Neutral tonemapping, exposure −0.8, contrast +10, saturation −5, white balance 0,
+and a near-white key light. Building albedo set to 0.70/0.68/0.64 (painted plaster), in place of pure white, which clipped.
+These values were chosen with an objective test (`pipeline/phase3/map_check.py`):
+- Setup: the top-down shot is rendered with only the satellite-textured terrain, then warped back onto the 10 m grid.
+- Comparison: against the Sentinel-2 2025 true-colour image in CIELAB, on 200 m blocks.
+- First warm grade: chroma ratio 1.49 (ground ~50% more saturated than the satellite image). Rejected.
+- Adopted grade: median ΔE76 3.6, chroma ratio 1.035, median hue shift −4.1°, median lightness +2.6.
+- Pass criteria: |hue shift| ≤ 6° and chroma ratio 0.85–1.20.
+- The check is to be re-run after every later look change (ground detail in 3.4 especially).
+
+**Performance tiers:** a Laptop and a College quality level (URP assets in `Assets/Settings/Tiers`).
+- On Laptop, tree mesh LODs are drawn to 110 m / 320 m, and only near trees cast shadows. This took the tree close-up from 3.8 to ~25–30 fps.
+- College draws them to 260 m / 700 m, with an 8k shadow map and 4×MSAA.
+
+---
+
 ## 2026-12-04 – Phase 2 visualisation base: real terrain, imagery, buildings and roads (display layers only)
 
 **Scope:** These layers are for the 3D visualisation only. None of them changes the classification, the

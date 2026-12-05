@@ -4,6 +4,10 @@
 | Asset | Source | Author | Licence | Changes |
 |---|---|---|---|---|
 | Jacaranda Tree (`PolyHaven/JacarandaTree`) | https://polyhaven.com/a/jacaranda_tree | Rico Cilliers, Rob Tuytel | CC0 | Game LODs made in Blender: LOD_A (~52k faces) and LOD_B (~12k faces) keep the main trunk/branch island (decimated) and a random 2.5% / 0.5% of leaf clusters scaled x3 / x6. Impostor images rendered from LOD0. |
+| Brown Photostudio 02 HDRI (`PolyHaven/HDRI`) | https://polyhaven.com/a/brown_photostudio_02 | Poly Haven | CC0 | 2k, rotated about the vertical axis so the key light faces north-west (`pipeline/phase3/prep_hdri.py`). |
+| Studio Small 08 HDRI (`PolyHaven/HDRI`) | https://polyhaven.com/a/studio_small_08 | Poly Haven | CC0 | 2k, rotated as above. |
+| Kloofendal 48d Partly Cloudy (Pure Sky) HDRI (`PolyHaven/HDRI`) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 | 2k, rotated as above. |
+| Wood Table 001 texture (`PolyHaven/WoodTable`) | https://polyhaven.com/a/wood_table_001 | Dimitrios Savva, Rico Cilliers | CC0 | 2k; ARM map split into URP metallic-smoothness and occlusion maps. |
 
 ## Geodata (see `Assets/UrbanLens/Data/Phase2/*meta*.json` and `reports/decisions.md`)
 - Copernicus DEM GLO-30: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.

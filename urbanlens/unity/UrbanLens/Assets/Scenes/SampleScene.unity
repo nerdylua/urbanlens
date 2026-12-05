@@ -26,18 +26,18 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 1618f8262da37e4409f759ad4e6415a5, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
-  m_DefaultReflectionMode: 0
+  m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
-  m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_CustomReflection: {fileID: 8900000, guid: 0be025f0aa1cba64c83e927aafecce83, type: 3}
+  m_Sun: {fileID: 410087040}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -132,6 +132,8 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
+  - component: {fileID: 330585550}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -156,7 +158,7 @@ Camera:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 2
+  m_ClearFlags: 1
   m_BackGroundColor: {r: 0.03, g: 0.03, b: 0.04, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -282,6 +284,39 @@ MonoBehaviour:
   maxPitch: 85
   world: {fileID: 632778127}
   groundClearance: 8
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7346c33e70bf9c54192de2a3995b77f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Camera.ShadowRangeController
+  distanceFactor: 3.2
+  minShadowDistance: 350
+  maxShadowDistance: 24000
+--- !u!114 &330585550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa32cd552a1965e4cb4f63a1861bfeae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Camera.TiltShiftController
+  effectEnabled: 1
+  strength: 0.03
+  maxBlur: 0.03
+  focusRange: 0.04
+  laptopSamples: 22
+  collegeSamples: 64
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -310,8 +345,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.95, b: 0.86, a: 1}
-  m_Intensity: 2.2
+  m_Color: {r: 1, g: 0.98, b: 0.95, a: 1}
+  m_Intensity: 2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -320,7 +355,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
+    m_Strength: 0.85
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -373,7 +408,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12458954, y: 0.8735453, z: -0.30078575, w: 0.36183432}
+  m_LocalRotation: {x: 0.122693285, y: 0.8751082, z: -0.29620782, w: 0.36248168}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -498,8 +533,6 @@ MonoBehaviour:
   impostorMaterial: {fileID: 2100000, guid: 7c02af5a0ad3c3643ba8398ae57e202a, type: 2}
   impostorSize: 24.9
   impostorCenter: 9.73
-  nearDistance: 180
-  midDistance: 900
   maxDistance: 40000
   castShadows: 1
 --- !u!1 &690539570
@@ -842,7 +875,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 154b9d7dd538a90498ec20d5fa1dfacb, type: 2}
 --- !u!4 &832575519
 Transform:
   m_ObjectHideFlags: 0
@@ -869,6 +902,7 @@ GameObject:
   - component: {fileID: 837084990}
   - component: {fileID: 837084989}
   - component: {fileID: 837084988}
+  - component: {fileID: 837084991}
   m_Layer: 0
   m_Name: UrbanLensManager
   m_TagString: Untagged
@@ -927,6 +961,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &837084991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837084987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 423a93e09c466ea4597fd91cfaa7980f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Core.QualityTierHotkey
 --- !u!1 &1007402377
 GameObject:
   m_ObjectHideFlags: 0
@@ -1092,6 +1138,93 @@ MonoBehaviour:
   opacity: 0.85
   visible: 1
   year: 1
+--- !u!1 &1114015029
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1114015031}
+  - component: {fileID: 1114015030}
+  m_Layer: 0
+  m_Name: DioramaEnvironment
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1114015030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114015029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb0af16134b7ebc4d83e442de11040f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.DioramaEnvironment
+  world: {fileID: 632778127}
+  sun: {fileID: 410087040}
+  presets:
+  - name: Warm studio table
+    skybox: {fileID: 2100000, guid: 1618f8262da37e4409f759ad4e6415a5, type: 2}
+    reflection: {fileID: 8900000, guid: 0be025f0aa1cba64c83e927aafecce83, type: 3}
+    ambientIntensity: 1
+    reflectionIntensity: 1
+    sunColor: {r: 1, g: 0.98, b: 0.95, a: 1}
+    sunIntensity: 2
+    sunElevation: 37.4
+    sunYaw: 135
+    shadowStrength: 0.85
+    surface: 1
+    surfaceMaterial: {fileID: 2100000, guid: a1814b124a854e04bb0d73fcea3d128b, type: 2}
+    surfaceTile: 24500
+  - name: Gallery pedestal
+    skybox: {fileID: 2100000, guid: 6c5c0bac0ae6ffb448783914a8dfa1f0, type: 2}
+    reflection: {fileID: 8900000, guid: ca5eb15591d66b14c8c971baa80744ec, type: 3}
+    ambientIntensity: 0.9
+    reflectionIntensity: 1
+    sunColor: {r: 0.93, g: 0.94, b: 1, a: 1}
+    sunIntensity: 2.2
+    sunElevation: 32
+    sunYaw: 135
+    shadowStrength: 0.85
+    surface: 2
+    surfaceMaterial: {fileID: 2100000, guid: 1ba7640c5e89b924a8de0dbfbcdde05a, type: 2}
+    surfaceTile: 2500
+  - name: Outdoor floating
+    skybox: {fileID: 2100000, guid: 5ea1a86423c9f204d8217ea283f487a8, type: 2}
+    reflection: {fileID: 8900000, guid: 2729f2f4b2649e84d8c1ef12d908dff9, type: 3}
+    ambientIntensity: 1
+    reflectionIntensity: 1
+    sunColor: {r: 1, g: 0.96, b: 0.9, a: 1}
+    sunIntensity: 2.8
+    sunElevation: 47.9
+    sunYaw: 135
+    shadowStrength: 0.9
+    surface: 0
+    surfaceMaterial: {fileID: 0}
+    surfaceTile: 2500
+  active: 0
+--- !u!4 &1114015031
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114015029}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1207479182
 GameObject:
   m_ObjectHideFlags: 0
@@ -1212,3 +1345,4 @@ SceneRoots:
   - {fileID: 1007402378}
   - {fileID: 837084990}
   - {fileID: 632778128}
+  - {fileID: 1114015031}

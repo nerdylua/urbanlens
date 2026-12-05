@@ -26,9 +26,7 @@ namespace UrbanLens.World
         [SerializeField] private float impostorSize = 24.9f;        // impostor_meta.json ortho_size_m
         [SerializeField] private float impostorCenter = 9.73f;      // impostor_meta.json center_height_m
 
-        [Header("LOD distances (m)")]
-        [SerializeField] private float nearDistance = 180f;
-        [SerializeField] private float midDistance = 900f;
+        [Header("LOD distances: near/mid come from Core.QualityTier (per render tier)")]
         [SerializeField] private float maxDistance = 40000f;
         [SerializeField] private bool castShadows = true;
 
@@ -38,6 +36,7 @@ namespace UrbanLens.World
         private readonly List<Matrix4x4> near = new(), mid = new(), far = new();
         private Vector3 lastCamPos = new Vector3(float.NaN, 0, 0);
         private int lastYearMask = -1;
+        private Core.QualityTier.Tier lastTier;
         private float lastExaggeration = -1f;
 
         public int YearMask { get; set; } = 2; // bit0 = 2018, bit1 = 2025
@@ -92,18 +91,19 @@ namespace UrbanLens.World
             if (cam == null) return;
 
             Vector3 cp = cam.transform.position;
-            if (float.IsNaN(lastCamPos.x) || (cp - lastCamPos).sqrMagnitude > 25f || lastYearMask != YearMask)
+            if (float.IsNaN(lastCamPos.x) || (cp - lastCamPos).sqrMagnitude > 25f || lastYearMask != YearMask || lastTier != Core.QualityTier.Current)
                 Rebucket(cp);
 
-            Draw(lodNear, lodNearMaterials, near);
-            Draw(lodMid, lodMidMaterials, mid);
-            if (impostorMaterial != null) Draw(impostorMesh, new[] { impostorMaterial }, far);
+            Draw(lodNear, lodNearMaterials, near, castShadows);
+            Draw(lodMid, lodMidMaterials, mid, castShadows && Core.QualityTier.TreeMidShadows);
+            if (impostorMaterial != null) Draw(impostorMesh, new[] { impostorMaterial }, far, false);
         }
 
         private void Rebucket(Vector3 cp)
         {
             near.Clear(); mid.Clear(); far.Clear();
-            float n2 = nearDistance * nearDistance, m2 = midDistance * midDistance, x2 = maxDistance * maxDistance;
+            var lod = Core.QualityTier.TreeLodDistances;
+            float n2 = lod.x * lod.x, m2 = lod.y * lod.y, x2 = maxDistance * maxDistance;
             foreach (var t in trees)
             {
                 if ((t.Flags & YearMask) == 0) continue;
@@ -115,10 +115,10 @@ namespace UrbanLens.World
                 else far.Add(m);
             }
             VisibleCount = near.Count + mid.Count + far.Count;
-            lastCamPos = cp; lastYearMask = YearMask;
+            lastCamPos = cp; lastYearMask = YearMask; lastTier = Core.QualityTier.Current;
         }
 
-        private void Draw(Mesh mesh, Material[] mats, List<Matrix4x4> list)
+        private void Draw(Mesh mesh, Material[] mats, List<Matrix4x4> list, bool shadows)
         {
             if (mesh == null || mats == null || list.Count == 0) return;
             for (int sub = 0; sub < mesh.subMeshCount && sub < mats.Length; sub++)
@@ -126,7 +126,7 @@ namespace UrbanLens.World
                 if (mats[sub] == null) continue;
                 var rp = new RenderParams(mats[sub])
                 {
-                    shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                    shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
                     receiveShadows = true,
                     worldBounds = new Bounds(Vector3.zero, new Vector3(20000, 4000, 20000))
                 };

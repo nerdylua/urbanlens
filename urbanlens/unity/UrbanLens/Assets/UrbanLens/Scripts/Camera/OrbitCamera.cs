@@ -109,6 +109,7 @@ namespace UrbanLens.Camera
             }
             transform.position = pos;
             transform.rotation = rot;
+            FocusPoint = focus;
 
             // World is in metres (km-scale): scale the clip planes with distance to keep depth precision.
             if (cam == null) cam = GetComponent<UnityEngine.Camera>();
@@ -117,6 +118,24 @@ namespace UrbanLens.Camera
                 cam.nearClipPlane = Mathf.Clamp(distance * 0.002f, 0.3f, 20f);
                 cam.farClipPlane = Mathf.Max(distance * 6f, 30000f);
             }
+        }
+
+        /// <summary>Current orbit focus point (world), after terrain following.</summary>
+        public Vector3 FocusPoint { get; private set; }
+        public float Distance => distance;
+        public float Yaw => yaw;
+        public float Pitch => pitch;
+        public Vector2 Pan => new Vector2(panOffset.x, panOffset.z);
+
+        /// <summary>Jump to an exact view (used by lookdev shots and the cinematic). Pitch limits are ignored.</summary>
+        public void SetView(float newYaw, float newPitch, float newDistance, Vector2 pan)
+        {
+            yaw = newYaw;
+            pitch = Mathf.Clamp(newPitch, 1f, 89.9f);
+            distance = newDistance;
+            panOffset = new Vector3(pan.x, 0f, pan.y);
+            focusHeightInit = false;
+            ApplyTransform();
         }
 
         /// <summary>Return focus, distance and angles to their starting values.</summary>

@@ -51,6 +51,8 @@ namespace UrbanLens.World
 
         public GeoTerrain Terrain { get; private set; }
         public float Exaggeration => exaggeration;
+        /// <summary>World y of the diorama's flat underside.</summary>
+        public float BaseY => -skirtDepth;
         public bool IsBuilt => root != null;
         public int BuildingCount { get; private set; }
         public int NewBuildingCount { get; private set; }
