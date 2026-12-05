@@ -8,6 +8,11 @@
 | Studio Small 08 HDRI (`PolyHaven/HDRI`) | https://polyhaven.com/a/studio_small_08 | Poly Haven | CC0 | 2k, rotated as above. |
 | Kloofendal 48d Partly Cloudy (Pure Sky) HDRI (`PolyHaven/HDRI`) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Poly Haven | CC0 | 2k, rotated as above. |
 | Wood Table 001 texture (`PolyHaven/WoodTable`) | https://polyhaven.com/a/wood_table_001 | Dimitrios Savva, Rico Cilliers | CC0 | 2k; ARM map split into URP metallic-smoothness and occlusion maps. |
+| Beige Wall 001 texture (`PolyHaven/BuildingTextures`) | https://polyhaven.com/a/beige_wall_001 | Poly Haven | CC0 | 1k; diffuse converted to a neutral greyscale detail map (`facade_detail_1k.png`, mean 0.5), normal map used as-is. |
+| Concrete Floor Worn 001 texture (`PolyHaven/BuildingTextures`) | https://polyhaven.com/a/concrete_floor_worn_001 | Poly Haven | CC0 | 1k diffuse and normal, used for rooftops. |
+| Aerial Grass Rock texture (`PolyHaven/GroundTextures`) | https://polyhaven.com/a/aerial_grass_rock | Rob Tuytel | CC0 | 1k; diffuse reduced to high-passed luminance (R of `ground_detail_1k.png`), normal map as-is. |
+| Dirt Aerial 02 texture (`PolyHaven/GroundTextures`) | https://polyhaven.com/a/dirt_aerial_02 | Rob Tuytel | CC0 | 1k; as above (G channel). |
+| Gravel Concrete texture (`PolyHaven/GroundTextures`) | https://polyhaven.com/a/gravel_concrete | Dario Barresi, Charlotte Baglioni | CC0 | 1k; as above (B channel). |
 
 ## Geodata (see `Assets/UrbanLens/Data/Phase2/*meta*.json` and `reports/decisions.md`)
 - Copernicus DEM GLO-30: (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA.

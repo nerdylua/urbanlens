@@ -5,6 +5,32 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.4: ground detail (display only, luminance-only texture)
+
+- **Colour source unchanged:** the terrain colour is still only the Sentinel-2 true-colour composite (the existing 2× Lanczos display upsample from Phase 2). The new `UrbanLens/Ground` shader multiplies it by a greyscale detail value with mean 1. Hue and mean brightness come from the satellite; only small-scale grain and relief are added.
+- **Detail chosen by real classes:** `ground_mask_<year>.png` packs the project's own classification masks (R built-up, G vegetation, B water; 0.8-pixel blur for soft edges). They switch with the 2018/2025 toggle.
+  - vegetation (and slopes steeper than ~10°) → `aerial_grass_rock`
+  - built-up → `gravel_concrete`
+  - everything else → `dirt_aerial_02` (bare soil)
+  - water → no detail
+- **Illustrative scale:** the detail textures are tiled at 40 / 50 / 24 m, larger than their real 15 / 20 / 2 m. That is a deliberate miniature exaggeration so detail reads in the sub-10 m band Sentinel-2 cannot resolve. It is display texture, not observed ground cover.
+- **Distance fade:** detail fades out by pixel footprint (full below tile/40 m per pixel, none above tile/10). Overview shots and the S6 map check show the unmodified satellite image.
+- **Integrity:** the map check is unchanged: ΔE76 3.58, chroma ratio 1.035, hue −4.1°.
+- **Built by:** `pipeline/phase3/prep_ground.py` and `AgentScripts/Phase3Ground.cs` (args 40, 50, 24, 0.9, 0.8).
+
+## 2026-12-05 – Phase 3.3: building facades and rooftops (display only, illustrative detail)
+
+Footprints, positions and heights are unchanged from Phase 2 (Overture/OSM/Google/Microsoft footprints, GHSL heights). Everything below is **illustrative surface detail**, not measured data:
+
+- **Facade colour:** each building picks one of 16 colours from `Textures/Buildings/facade_palette.png`, keyed by a hash of its footprint. The colours are a generic Bengaluru painted-plaster range, desaturated 30%, scaled ×0.92 and capped at 0.82 linear so no wall clips under the studio light. They are not observed colours.
+- **Windows, slab bands and storeys:** procedural, with a 3.2 m storey height and windows centred on each wall edge (3.1 m spacing, 2.4 m above 30 m). 30% of ground floors get rolling shutters. The count is implied by height, not observed.
+- **Rooftops** (roofs ≥ 35 m² only): a 0.9 m parapet; stair rooms on 65% of buildings with ≥ 2 floors; black water tanks, placed by hash. Corrugated-sheet roofs on 35% of roofs under 5 m. All illustrative of local building typology.
+- **Weathering:** rain streaks and ground-level dirt in the shader.
+- **Textures:** Poly Haven `beige_wall_001` (plaster detail and normal) and `concrete_floor_worn_001` (roof), both CC0. See `CREDITS.md`.
+- **Performance:** each 12×12 chunk has a LODGroup. Detailed geometry draws above 35% of screen height; a plain extrusion (no rooftop props, no parapet) draws below it. Facade detail fades with pixel footprint so windows don't alias at overview distances.
+- **Approval:** the user approved the facade palette as shown in `p3_08_bld` (check-in 2).
+- **Integrity:** the map check (terrain only, S6) is unchanged: ΔE76 3.58, chroma ratio 1.035, hue −4.1°. Buildings sit on top of the imagery and are excluded from the check by design.
+
 ## 2026-12-05 – Phase 3.0–3.2: presentation environment, lighting, grading and miniature optics (display only)
 
 **Scope:** presentation of the 3D model only. No data layer, statistic or classification changes.

@@ -14,6 +14,7 @@ namespace UrbanLens.World
     public class UrbanLensWorld : MonoBehaviour
     {
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        private static readonly int GroundMaskId = Shader.PropertyToID("_GroundMask");
 
         [Header("Data (Assets/UrbanLens/Data/Phase2)")]
         [SerializeField] private TextAsset demBytes;
@@ -21,6 +22,9 @@ namespace UrbanLens.World
         [SerializeField] private TextAsset roadBytes;
         [SerializeField] private Texture2D ground2018;
         [SerializeField] private Texture2D ground2025;
+        [Tooltip("Class masks for the ground detail shader (R built-up, G vegetation, B water), per year.")]
+        [SerializeField] private Texture2D groundMask2018;
+        [SerializeField] private Texture2D groundMask2025;
 
         [Header("Materials")]
         [SerializeField] private Material groundMaterial;
@@ -33,6 +37,8 @@ namespace UrbanLens.World
         [SerializeField, Range(1, 8)] private int terrainStep = 2;
         [SerializeField, Range(1f, 5f)] private float exaggeration = 1.5f;
         [SerializeField] private float skirtDepth = 150f;
+        [Tooltip("Screen height fraction above which a building chunk uses its detailed mesh (rooftop dressing).")]
+        [SerializeField, Range(0.01f, 1f)] private float buildingDetailScreenHeight = 0.35f;
         [SerializeField, Range(1, 16)] private int buildingChunks = 8;
         [SerializeField] private bool buildInEditMode = true;
 
@@ -100,12 +106,12 @@ namespace UrbanLens.World
             {
                 buildingCache ??= BuildingField.Load(buildingBytes.bytes);
                 BuildingCount = buildingCache.Count;
-                var persistent = BuildingField.BuildChunks(buildingCache, b => !b.InWard || b.Present2018, Terrain, buildingChunks, "Buildings_Persistent");
-                var added = BuildingField.BuildChunks(buildingCache, b => b.InWard && !b.Present2018, Terrain, buildingChunks, "Buildings_NewSince2018");
+                System.Func<BuildingRecord, bool> isPersistent = b => !b.InWard || b.Present2018;
+                System.Func<BuildingRecord, bool> isNew = b => b.InWard && !b.Present2018;
                 NewBuildingCount = 0;
-                foreach (var b in buildingCache) if (b.InWard && !b.Present2018) NewBuildingCount++;
-                foreach (var m in persistent) AddMesh(m.name, m, buildingMaterial, false);
-                foreach (var m in added) newBuildings.Add(AddMesh(m.name, m, buildingMaterial, false));
+                foreach (var b in buildingCache) if (isNew(b)) NewBuildingCount++;
+                AddBuildingLods(isPersistent, "Buildings_Persistent", false);
+                AddBuildingLods(isNew, "Buildings_NewSince2018", true);
             }
 
             if (Application.isPlaying) DrapeOverlays();
@@ -142,11 +148,32 @@ namespace UrbanLens.World
             root = null;
         }
 
-        private Renderer AddMesh(string name, Mesh mesh, Material mat, bool receiveOnly, bool castShadows = true)
+        /// <summary>
+        /// Each building chunk gets a LODGroup: detailed mesh (parapets, rooftop stair rooms and tanks) when the
+        /// chunk is large on screen, plain extrusions otherwise. Both have the same footprints and roof heights.
+        /// </summary>
+        private void AddBuildingLods(System.Func<BuildingRecord, bool> filter, string prefix, bool isNewSet)
+        {
+            var near = BuildingField.BuildChunks(buildingCache, filter, Terrain, buildingChunks, prefix, true);
+            var far = BuildingField.BuildChunks(buildingCache, filter, Terrain, buildingChunks, prefix + "_Far", false);
+            for (int i = 0; i < near.Count; i++)
+            {
+                var group = new GameObject(near[i].name + "_LOD") { hideFlags = HideFlags.DontSave };
+                group.transform.SetParent(root, false);
+                var r0 = AddMesh(near[i].name, near[i], buildingMaterial, false, true, group.transform);
+                var r1 = AddMesh(far[i].name, far[i], buildingMaterial, false, true, group.transform);
+                var lod = group.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(buildingDetailScreenHeight, new Renderer[] { r0 }), new LOD(0.0005f, new Renderer[] { r1 }) });
+                lod.RecalculateBounds();
+                if (isNewSet) { newBuildings.Add(r0); newBuildings.Add(r1); }
+            }
+        }
+
+        private Renderer AddMesh(string name, Mesh mesh, Material mat, bool receiveOnly, bool castShadows = true, Transform parent = null)
         {
             mesh.hideFlags = HideFlags.DontSave;
             var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
-            go.transform.SetParent(root, false);
+            go.transform.SetParent(parent != null ? parent : root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = mat;
@@ -193,6 +220,8 @@ namespace UrbanLens.World
                 groundRenderer.GetPropertyBlock(block);
                 var tex = is2018 ? ground2018 : ground2025;
                 if (tex != null) block.SetTexture(BaseMapId, tex);
+                var mask = is2018 ? groundMask2018 : groundMask2025;
+                if (mask != null) block.SetTexture(GroundMaskId, mask);
                 groundRenderer.SetPropertyBlock(block);
             }
             foreach (var r in newBuildings) if (r != null) r.enabled = !is2018;

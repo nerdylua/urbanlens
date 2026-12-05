@@ -479,6 +479,8 @@ MonoBehaviour:
   roadBytes: {fileID: 4900000, guid: 80ab717cea18ed4419e0f07769c1e712, type: 3}
   ground2018: {fileID: 2800000, guid: f83ac66865cae724b885fcd9ce1da350, type: 3}
   ground2025: {fileID: 2800000, guid: 03ce20d80d4a6c3459c477f266a7e778, type: 3}
+  groundMask2018: {fileID: 2800000, guid: a0516d2629b71b643807285210b186d3, type: 3}
+  groundMask2025: {fileID: 2800000, guid: ba07af5e591287e439522b9f3da4b97c, type: 3}
   groundMaterial: {fileID: 2100000, guid: d7282e590f399ae4381d176a592c1366, type: 2}
   skirtMaterial: {fileID: 2100000, guid: ee52ca533def4f245a63e8e8854bb7f3, type: 2}
   buildingMaterial: {fileID: 2100000, guid: 944498f0c22c3d244a6291d96033417b, type: 2}
@@ -487,7 +489,8 @@ MonoBehaviour:
   terrainStep: 2
   exaggeration: 1.5
   skirtDepth: 150
-  buildingChunks: 8
+  buildingDetailScreenHeight: 0.35
+  buildingChunks: 12
   buildInEditMode: 1
   manager: {fileID: 837084989}
   legacyGround: {fileID: 690539570}
