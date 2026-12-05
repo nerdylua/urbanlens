@@ -477,6 +477,7 @@ MonoBehaviour:
   demBytes: {fileID: 4900000, guid: 7019252817fbbf542887bc45fcf46ec0, type: 3}
   buildingBytes: {fileID: 4900000, guid: 1e3921d0b4be76340a18481860a7d080, type: 3}
   roadBytes: {fileID: 4900000, guid: 80ab717cea18ed4419e0f07769c1e712, type: 3}
+  waterBytes: {fileID: 4900000, guid: 53f5f6770da4c1b41ade3d2ebee7745f, type: 3}
   ground2018: {fileID: 2800000, guid: f83ac66865cae724b885fcd9ce1da350, type: 3}
   ground2025: {fileID: 2800000, guid: 03ce20d80d4a6c3459c477f266a7e778, type: 3}
   groundMask2018: {fileID: 2800000, guid: a0516d2629b71b643807285210b186d3, type: 3}
@@ -486,6 +487,8 @@ MonoBehaviour:
   buildingMaterial: {fileID: 2100000, guid: 944498f0c22c3d244a6291d96033417b, type: 2}
   roadMaterial: {fileID: 2100000, guid: ac3bf05aac8b7104a971357e95dee926, type: 2}
   railMaterial: {fileID: 2100000, guid: 3441efb131df4da4db33d738584706c9, type: 2}
+  waterMaterial: {fileID: 2100000, guid: a3d78c37a3df20c468c7b9c1de506ab0, type: 2}
+  waterLift: 0.2
   terrainStep: 2
   exaggeration: 1.5
   skirtDepth: 150

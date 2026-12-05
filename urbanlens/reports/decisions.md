@@ -5,6 +5,23 @@ Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and
 
 ---
 
+## 2026-12-05 – Phase 3.7: water surfaces (display only; extent and colour are data)
+
+- **Extent is the project's own water class** (`unity_inputs/water_<year>.png`, NDWI > 0.3), switched with the 2018/2025 toggle. It keeps the classification's caveats, for example the flooded quarry is real water, not a lake.
+  - Bodies under 6 pixels (600 m²) get no surface (299 / 311 pixels in 2018 / 2025). They keep the ground's Sentinel-2 colour.
+  - Result: 45 bodies in 2018 and 60 in 2025 (`water_meta.json`).
+- **Level** (`pipeline/phase3/prepare_water.py`): the 60th percentile of the Copernicus DEM over each body, exaggerated like the terrain, plus 0.2 m.
+  - The DSM is not perfectly flat over lakes (2–10 m of relief). p90 would leave the surface hovering above low shores; at p60 a few DEM bumps poke through, and they are already water-coloured ground.
+  - Surface cells are the body dilated by one 10 m pixel. The blurred class mask times a 0.6 m depth fade gives the soft shoreline.
+- **Colour is not invented:** the body colour is the Sentinel-2 pixel under the surface, lit with a flat normal exactly like the ground, so the observed turbid green of the lakes is kept.
+  - The shader adds only the optics: reflection of the studio environment and the sun (smoothness 0.93, Fresnel) from rippled normals.
+  - The ripples don't shade the body colour; a first version did, and read as dark streaks.
+  - Measured on the S5 lake, the colour is within about 5 levels of the plain ground (slightly brighter, from the sheen).
+- **Ripples are ILLUSTRATIVE:** drifting gradient noise, 24 m wavelength, 0.05 slope. That is exaggerated for the miniature scale, like the ground detail tiles: real 2–4 m ripples vanish at S5's distance, which leaves a flat dull surface. Each octave fades out by pixel footprint (no aliasing).
+- **Reflections:** environment (HDRI) reflections on all tiers. Planar reflection and SSR are skipped: URP 17 has no built-in SSR, and planar reflection costs too much on the laptop target. This is revisited in 3.9 for the College tier.
+- **Performance:** in a same-session A/B, water costs roughly 0–4 fps (with water 24–36, without 24–40, S1–S6). The lookdev run is 27/26/38/26/32/25 fps, and run-to-run variance on the laptop is about ±4 fps.
+- **Integrity:** the map check (terrain only) is unchanged: ΔE76 3.58, chroma 1.035, hue −4.1°.
+
 ## 2026-12-05 – Phase 3.6: trees, species mix, wind and ground cover (display only, illustrative)
 
 - **Positions and density are still data:** tree positions come from Phase 2 `trees.bytes` (NDVI-driven, unchanged). The new ground cover (`shrubs.bytes`, `pipeline/phase3/prepare_shrubs.py`) uses the same 2018/2025 Sentinel-2 NDVI.

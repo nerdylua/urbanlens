@@ -20,6 +20,8 @@ namespace UrbanLens.World
         [SerializeField] private TextAsset demBytes;
         [SerializeField] private TextAsset buildingBytes;
         [SerializeField] private TextAsset roadBytes;
+        [Tooltip("water.bytes (pipeline/phase3/prepare_water.py): per-year water cells with DEM level.")]
+        [SerializeField] private TextAsset waterBytes;
         [SerializeField] private Texture2D ground2018;
         [SerializeField] private Texture2D ground2025;
         [Tooltip("Class masks for the ground detail shader (R built-up, G vegetation, B water), per year.")]
@@ -32,6 +34,8 @@ namespace UrbanLens.World
         [SerializeField] private Material buildingMaterial;
         [SerializeField] private Material roadMaterial;
         [SerializeField] private Material railMaterial;
+        [SerializeField] private Material waterMaterial;
+        [SerializeField] private float waterLift = 0.2f;
 
         [Header("Build settings")]
         [SerializeField, Range(1, 8)] private int terrainStep = 2;
@@ -51,6 +55,7 @@ namespace UrbanLens.World
 
         private Transform root;
         private Renderer groundRenderer;
+        private Renderer water2018, water2025;
         private readonly List<Renderer> newBuildings = new List<Renderer>();
         private MaterialPropertyBlock block;
         private List<BuildingRecord> buildingCache;
@@ -101,6 +106,13 @@ namespace UrbanLens.World
                     AddMesh(m.name, m, roadMaterial, false, castShadows: false);
                 foreach (var m in RoadNetwork.Build(roadCache, c => c == RoadNetwork.RailClass, Terrain, 0.35f, 10f, "Rail", shoulder: 1.4f))
                     AddMesh(m.name, m, railMaterial, false, castShadows: false);
+            }
+
+            if (waterBytes != null && waterMaterial != null)
+            {
+                var wm = BuildWater(waterBytes.bytes);
+                water2018 = AddMesh("Water_2018", wm[0], waterMaterial, true);
+                water2025 = AddMesh("Water_2025", wm[1], waterMaterial, true);
             }
 
             if (buildingBytes != null)
@@ -170,6 +182,39 @@ namespace UrbanLens.World
             }
         }
 
+        /// <summary>
+        /// Flat 10 m water cells (2018, 2025) at each body's DEM level, exaggerated like the terrain. UVs address the
+        /// Sentinel-2 image and class mask, which give the colour and the soft shoreline in UrbanLens/Water.
+        /// </summary>
+        private Mesh[] BuildWater(byte[] bytes)
+        {
+            var result = new Mesh[2];
+            using var br = new System.IO.BinaryReader(new System.IO.MemoryStream(bytes));
+            for (int y = 0; y < 2; y++)
+            {
+                int n = br.ReadInt32();
+                var v = new List<Vector3>(n * 4); var uv = new List<Vector2>(n * 4); var tri = new List<int>(n * 6);
+                for (int i = 0; i < n; i++)
+                {
+                    float lx = br.ReadSingle(), lz = br.ReadSingle(), e = br.ReadSingle();
+                    float h = (e - Terrain.MinElevationM) * exaggeration + waterLift;
+                    int s = v.Count;
+                    foreach (var (dx, dz) in new[] { (0f, 0f), (0f, GeoGrid.Cell), (GeoGrid.Cell, GeoGrid.Cell), (GeoGrid.Cell, 0f) })
+                    {
+                        var w = GeoGrid.LocalToWorld(lx + dx, lz + dz);
+                        v.Add(new Vector3(w.x, h, w.y)); uv.Add(GeoGrid.WorldToUV(w.x, w.y));
+                    }
+                    tri.Add(s); tri.Add(s + 1); tri.Add(s + 2); tri.Add(s); tri.Add(s + 2); tri.Add(s + 3);
+                }
+                var m = new Mesh { name = y == 0 ? "Water_2018" : "Water_2025", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+                var nrm = new Vector3[v.Count]; for (int i = 0; i < nrm.Length; i++) nrm[i] = Vector3.up;
+                m.normals = nrm; m.RecalculateBounds();
+                result[y] = m;
+            }
+            return result;
+        }
+
         private Renderer AddMesh(string name, Mesh mesh, Material mat, bool receiveOnly, bool castShadows = true, Transform parent = null)
         {
             mesh.hideFlags = HideFlags.DontSave;
@@ -226,6 +271,16 @@ namespace UrbanLens.World
                 groundRenderer.SetPropertyBlock(block);
             }
             foreach (var r in newBuildings) if (r != null) r.enabled = !is2018;
+            foreach (var (r, on, tex, mask) in new[] { (water2018, is2018, ground2018, groundMask2018), (water2025, !is2018, ground2025, groundMask2025) })
+            {
+                if (r == null) continue;
+                r.enabled = on;
+                block ??= new MaterialPropertyBlock();
+                r.GetPropertyBlock(block);
+                if (tex != null) block.SetTexture(BaseMapId, tex);
+                if (mask != null) block.SetTexture(GroundMaskId, mask);
+                r.SetPropertyBlock(block);
+            }
             if (trees != null) trees.YearMask = is2018 ? 1 : 2;
             if (shrubs != null) shrubs.YearMask = is2018 ? 1 : 2;
         }

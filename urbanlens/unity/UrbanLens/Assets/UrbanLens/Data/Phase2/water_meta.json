@@ -1,0 +1,80 @@
+{
+  "rule": "8-connected bodies >= 6 px of the water class; level = p60 of the DEM over the body; cells dilated by 1 px",
+  "source": "unity_inputs/water_<year>.png (project classification, NDWI > 0.3) + Copernicus DEM GLO-30 (10 m resample)",
+  "2018": {
+    "bodies": 45,
+    "cells": 7696,
+    "water_px": 5391,
+    "dropped_speck_px": 299,
+    "largest": [
+      {
+        "area_m2": 97100,
+        "level_m": 779.15,
+        "dem_min_m": 777.96,
+        "dem_max_m": 782.07
+      },
+      {
+        "area_m2": 56400,
+        "level_m": 786.5,
+        "dem_min_m": 786.5,
+        "dem_max_m": 792.06
+      },
+      {
+        "area_m2": 49200,
+        "level_m": 805.13,
+        "dem_min_m": 805.0,
+        "dem_max_m": 807.8
+      },
+      {
+        "area_m2": 41000,
+        "level_m": 786.94,
+        "dem_min_m": 786.5,
+        "dem_max_m": 790.65
+      },
+      {
+        "area_m2": 40300,
+        "level_m": 793.13,
+        "dem_min_m": 793.0,
+        "dem_max_m": 795.95
+      }
+    ]
+  },
+  "2025": {
+    "bodies": 60,
+    "cells": 8066,
+    "water_px": 5440,
+    "dropped_speck_px": 311,
+    "largest": [
+      {
+        "area_m2": 97500,
+        "level_m": 779.16,
+        "dem_min_m": 777.96,
+        "dem_max_m": 782.88
+      },
+      {
+        "area_m2": 46900,
+        "level_m": 786.5,
+        "dem_min_m": 786.5,
+        "dem_max_m": 790.22
+      },
+      {
+        "area_m2": 46100,
+        "level_m": 808.56,
+        "dem_min_m": 805.25,
+        "dem_max_m": 815.31
+      },
+      {
+        "area_m2": 39900,
+        "level_m": 805.01,
+        "dem_min_m": 805.0,
+        "dem_max_m": 808.36
+      },
+      {
+        "area_m2": 38600,
+        "level_m": 786.87,
+        "dem_min_m": 786.5,
+        "dem_max_m": 790.22
+      }
+    ]
+  }
+}
