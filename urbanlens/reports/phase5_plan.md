@@ -53,6 +53,34 @@ Phases after this one:
 - Lookdev: UI shots U1–U4 at 1600 × 900 (cameras from S1, S2, S5, S6 with the HUD on), plus the same set at 4K.
   Baseline = today's dashboard.
 
+### 5.0b Year differences you can actually see (added 2026-12-06)
+- **Year-aware roads.** Roads are current Overture data and show in 2018 too: today's road grid runs through
+  2018 forest (hotspot A). Use the same rule as buildings: a road segment on cells that were vegetation in 2018 and
+  built-up in 2025 is hidden in 2018 and drawn in during the transition. This is derived from the classification and
+  labelled as such, like the buildings.
+- **Change tour.** Camera bookmarks at the places with the most change away from class boundaries (500 m windows,
+  from `holo_change.png`):
+  - A: x −2710, z 2230 (580 cells, 5.8 ha);
+  - B: x 3830, z −2140 (519 cells);
+  - C: x 1740, z −1440 (404 cells).
+
+  Keys `F1`–`F3` or HUD buttons fly the camera there. Each stop gets a caption with that window's own numbers (from
+  the change texture, asserted against the totals), and the wipe sits across the change.
+- **Close-up comparison mode:** while at a tour stop, `1`/`2` and the wipe stay usable, and the depth of field
+  focuses on the stop.
+
+### 5.0c Overlay redesign (CHECK-IN 1b: overlay look)
+The current hologram sheet (flat tinted cells over everything) reads as a coloured film over the model and hides
+the photoreal work. Directions to mock up over real screenshots:
+- **Edges and accents only:** class boundaries as thin glowing lines with a faint fill only on changed cells.
+- **Change-only by default:** show the classes only on demand, and change as a soft magenta and teal glow on the
+  ground with a gentle pulse.
+- **Lens:** the data shows only inside a movable circular lens or under the wipe line, with the photoreal model
+  everywhere else.
+
+The mask fidelity check (IoU 1.000) still applies to whatever is chosen: the styling may change, but never which
+cells are lit.
+
 ### 5.1 Layout and style mock-ups in Pencil (CHECK-IN 1: layout and look)
 Two or three directions, mocked over a real S1 screenshot:
 - **A. Rail + card:** a slim left control rail (year, layers, change, compare), a right glass card with tabs

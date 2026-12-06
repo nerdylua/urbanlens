@@ -45,9 +45,9 @@ slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures w
 - If `uv run` fails with "Missing expected target directory for Python minor version link", pass
   `--python <path to the uv-managed python.exe>`.
 - The white glow spots were a College-tier MSAA bug in the ward fence, fixed 2026-12-06.
-- **Re-measure College 4K:** before 2026-12-06, captures ran without the College tier's 4× MSAA, so the 4K numbers
-  above are optimistic. `stats.json` now records `"msaa": 4`.
-- Still to do: the interactive demo walkthrough on the College tier.
+- College 4K re-measured with 4× MSAA (2026-12-06): S1–S3 at 78.5 fps or more, S4 about 48–51 fps. The target is
+  still met.
+- Demo walkthrough and change tour done on the RTX (2026-12-06): all steps looked right. Sheet: `reports/phase4_lookdev/p4_rtx_change_tour.jpg`.
 
 ## Not needed on the college GPU
 - Data pipeline and Blender steps: all outputs are already committed to the Unity project.

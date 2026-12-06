@@ -763,3 +763,41 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
 - Wipe: PASS on both sides.
 - Map check: ΔE76 3.58, chroma 1.038, hue −4.12°. Within the criteria; the small chroma change, from 1.035, likely
   comes from the longer settle before the capture.
+
+## 2026-12-06 – RTX 4080: College 4K re-measured with the tier's 4× MSAA
+
+- Harness after 5bae34b. Every `stats.json` reports `"msaa": 4`.
+- Four runs in the order off r1, on r1, on r2, off r2.
+- **S1–S3 target (≥ 30 fps) still met:** the lowest S1–S3 value is 78.5 fps (S1, overlays on, r2).
+
+| Shot | Mean fps, 4 runs | Median fps, 4 runs | Earlier, without MSAA (mean fps) |
+|---|---|---|---|
+| S1 | 78.5–93.4 | 98.6–101.1 | 86–114 |
+| S2 | 82.4–94.2 | 85.7–97.9 | 80–94 |
+| S3 | 87.6–95.8 | 94.4–99.5 | 82–104 |
+| S4 (tree close-up, slowest) | 47.5–50.8 | 48.5–51.6 | — |
+| S5 | 64.7–78.3 | 69.7–80.9 | — |
+| S6 | 98.7–105.8 | 110.0–113.2 | — |
+
+- **MSAA costs:** little at S1–S3; the slowest shot, S4, is about 5 % slower than the earlier S4 figures.
+- **Worst single frame:** 81.9 ms (S5, on r2). The median for that shot was 76.7 fps, so it was a hitch, not a slow
+  shot.
+- **Overlays on vs off:** still within run-to-run noise.
+- **White glow:** none in any of the six 4K shots with the overlays on. This confirms the 5bae34b fix on the RTX.
+- **Change tour, stop A** (x −2710, z 2230): 2018 shows woodland and open ground, 2025 a new street grid with
+  buildings. The user reviewed it live on the College tier and liked it.
+  - Roads are not year-aware yet (Phase 5.0b), so in 2018 they still run through the woodland.
+- **Change tour, all three stops reviewed live by the user ("looked right"):**
+  - Sheet: `reports/phase4_lookdev/p4_rtx_change_tour.jpg`, 2018 vs 2025 with overlays off.
+  - **A:** woodland and open ground become a street grid with buildings.
+  - **B:** more towers in the high-rise cluster, plus a large flat-roofed building.
+  - **C:** towers on open ground. A small water body appears at the upper right, where 2018 was vegetation.
+  - What appears in 2025 is Overture footprints (current) hidden in 2018 where the 2018 cell was not built-up. It is
+    derived from the classification, not a dated construction record; the existing labelling applies.
+- **Demo steps** (reset, layers and styles, annotations, F9): all worked. No white glow, including fully zoomed out
+  top-down.
+- **Console:** 0 errors and 0 warnings in the session.
+- **Phase 5 notes from the sheet:**
+  - The text dashboard covers about a third of the view.
+  - The tilt-shift depth of field at 650 m blurs most of each stop, so the change-tour stops need their own focus
+    distance (5.0b).
