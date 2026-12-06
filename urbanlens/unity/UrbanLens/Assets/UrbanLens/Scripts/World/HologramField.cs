@@ -44,6 +44,8 @@ namespace UrbanLens.World
 
         public Style CurrentStyle => style;
         public Vector4 Lens => lens;
+        /// <summary>holo_change.png (readable since Phase 5.5): R = 2018 class x 85, G = 2025 class x 85, B = 255 if a changed cell is boundary-adjacent.</summary>
+        public Texture2D ChangeTexture => change;
 
         /// <summary>Data lens (Phase 5): the data is drawn only inside the circle. Styling only; which cells are
         /// lit inside it is unchanged.</summary>

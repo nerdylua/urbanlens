@@ -921,3 +921,48 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   OFL 1.1 licence replacing the copy made earlier. The HUD now uses SemiBold for titles (instead of faux bold),
   Regular for body text, Medium for buttons, and Mono for the area and NDWI statistics blocks. Plex Mono Medium is
   there for the chart numbers (5.4).
+
+## 2026-12-06 – Phase 5.4: animated charts (check-in 2 decided: all four approved)
+
+- **Transition matrix:** `pipeline/phase4/prepare_change.py` now also writes the full 3 × 3 matrix to
+  `change_counts.json` (`m_<from>_<to>` and `m_<from>_<to>_interior`). New asserts: each 2018 row and each 2025 column
+  adds up to the per-year pixel counts in `stats.json`; the off-diagonal cells add up to 64,676 changed and 7,174
+  interior; vegetation → built-up and built-up → vegetation match the published counts. `holo_change.png` is
+  byte-identical after the rerun.
+  - Changed cells (all / interior): vegetation → built-up 49,754 / 6,656; built-up → vegetation 12,283 / 151;
+    vegetation → water 1,067 / 281; water → vegetation 865 / 59; water → built-up 430 / 17; built-up → water 277 / 10.
+- **Charts** (uGUI meshes, no chart library; `UI/HudCharts.cs`, `ChartBar.cs`, `FlowGraphic.cs`):
+  - Overview: class area 2018 and 2025 as paired bars per class on one axis from zero; the selected year is solid, the
+    other outlined.
+  - Change: flow ribbons 2018 class → 2025 class for changed cells only (the unchanged diagonal would dwarf them; said
+    on the chart). Widths are linear in cell count on one scale, with a 1 px minimum for the smallest flows. Interior
+    cells solid, boundary-adjacent cells faint (the plan said hatched; faint reads better at this size). "Interior
+    only" (X) drops the faint part on the same scale. The exact table (all, interior) is under the chart in Plex Mono.
+  - Water: NDWI > 0.3 mask, 2018 and 2025, from zero.
+  - Accuracy: overall accuracy and per-class precision and recall on a 0–1 axis; water precision in the caveat
+    colour with its caveat, plus the "2025 validated against 2021 labels; 2018 unverified" line.
+  - Bars grow from zero and count up when a tab opens (0.9 s, staggered); ribbons grow left to right (1.1 s). At
+    rest every label is the source value with the dashboard's rounding (F2 hectares, F3 metrics, % with 2
+    decimals).
+  - All card pages now scroll.
+- **Sheet:** `reports/phase5_lookdev/p5_charts_checkin2.jpg` (four tabs at rest).
+- **Check-in 2 decided (2026-12-06):** the user approved all four charts as built (class areas, change flows, NDWI
+  water, accuracy). The chart set is now fixed; anything extra goes on a later list.
+
+## 2026-12-06 – Phase 5.5: hover readout
+
+- **`UI/HudHover.cs`:** a small glass tooltip at the cursor with the 10 m cell's grid position (column, row from the
+  north), its class in 2018 and 2025, and, if it changed, whether the change is boundary-adjacent (probable classifier
+  noise) or interior. Outside the ward it says "Outside the study mask".
+- **Same data as the hologram:** it reads a CPU copy of `holo_change.png` (now imported readable, same pixels) with the
+  shader's cell indexing.
+- **Only where data is drawn:** it shows only while the hologram is on, and inside the lens when the lens is on, so it
+  never labels the photoreal surface. Hidden over the HUD, while orbiting or panning, and with the HUD (`Tab`).
+- **Checks:**
+  - The CPU lookup reproduces `prepare_tour.py` exactly for all three stop windows (ward cells, changed, interior,
+    vegetation → built-up) and the whole-ward totals (64,676 changed, 7,174 interior, 49,754 vegetation → built-up).
+  - Two hovered cells at stop A agree with the pipeline rasters: (220, 238) vegetation → built-up, boundary-adjacent;
+    (214, 230) vegetation → built-up, interior.
+  - Sheet: `reports/phase5_lookdev/p5_hover_A.jpg`.
+- **Test hook:** `DataLens.CursorOverride` (null in normal use) lets agent scripts place a virtual cursor; the Input
+  System overwrote a simulated mouse position on the next frame.

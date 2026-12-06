@@ -76,6 +76,16 @@ public static class Phase5Hud
         return log + $"HUD on {host.name}; scene saved";
     }
 
+    /// Edit Mode: the hover readout reads holo_change.png on the CPU, so it must be readable (same pixels).
+    public static string SetupHover()
+    {
+        const string path = "Assets/UrbanLens/Textures/Holo/holo_change.png";
+        var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (!ti.isReadable) { ti.isReadable = true; ti.SaveAndReimport(); }
+        var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        return $"{path} readable {t.isReadable} {t.width}x{t.height} {t.format}";
+    }
+
     public static string Snap(string name)
     {
         var p = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Screenshots", "lookdev", name + ".png"));
@@ -136,4 +146,45 @@ public class HudPerfRunner : MonoBehaviour
         System.IO.File.WriteAllText(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Screenshots", "lookdev", "p5_hud_perf.json")), sb.ToString());
         Destroy(gameObject);
     }
+}
+
+/// Check that the hover readout's CPU lookup (same indexing as HudHover) reproduces prepare_tour.py's window counts.
+public static class Phase5HoverCheck
+{
+    public static string Window(float x, float z)
+    {
+        var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/UrbanLens/Textures/Holo/holo_change.png");
+        var px = t.GetPixels32();
+        int c = Mathf.FloorToInt((x + 4900f) / 10f), r = Mathf.FloorToInt((4600f - z) / 10f);
+        int changed = 0, interior = 0, v2b = 0, all = 0;
+        for (int row = r - 25; row < r + 25; row++)
+            for (int col = c - 25; col < c + 25; col++)
+            {
+                if (row < 0 || col < 0 || row >= t.height || col >= t.width) continue;
+                var p = px[(t.height - 1 - row) * t.width + col];
+                int a = Mathf.RoundToInt(p.r / 85f), b = Mathf.RoundToInt(p.g / 85f);
+                if (a == 0 || b == 0) continue;
+                all++;
+                if (a != b) { changed++; if (p.b < 128) interior++; if (a == 1 && b == 2) v2b++; }
+            }
+        int wc = 0, wi = 0, wv = 0;
+        for (int i = 0; i < px.Length; i++) { int a = Mathf.RoundToInt(px[i].r / 85f), b = Mathf.RoundToInt(px[i].g / 85f); if (a > 0 && b > 0 && a != b) { wc++; if (px[i].b < 128) wi++; if (a == 1 && b == 2) wv++; } }
+        return $"window ward {all} changed {changed} interior {interior} veg->built {v2b} | whole ward changed {wc} interior {wi} veg->built {wv}";
+    }
+}
+
+/// Play Mode: put the (virtual) mouse over a world point, so the hover readout can be captured without a hand.
+public static class Phase5HoverTest
+{
+    public static string At(float x, float z)
+    {
+        var cam = UnityEngine.Camera.main;
+        var w = Object.FindFirstObjectByType<UrbanLens.World.UrbanLensWorld>();
+        var p = new Vector3(x, w.Terrain.SurfaceHeightAt(x, z), z);
+        var sp = cam.WorldToScreenPoint(p);
+        UrbanLens.World.DataLens.CursorOverride = new Vector2(sp.x, sp.y);
+        return $"mouse at {sp.x:F0},{sp.y:F0} for world {x},{z}";
+    }
+
+    public static string Clear() { UrbanLens.World.DataLens.CursorOverride = null; return "cursor override cleared"; }
 }

@@ -72,6 +72,24 @@ def main() -> None:
     for g, sel in (("veg_to_built", (a == 1) & (b == 2)), ("built_to_veg", (a == 2) & (b == 1))):
         counts[g + "_interior"] = int((changed & sel & ~bnd).sum())
 
+    # Phase 5.4: the full 3 x 3 transition matrix (2018 class -> 2025 class) for the change-flow chart, all cells and
+    # interior (not boundary-adjacent) only. Rows and columns must add up to the published per-year pixel counts.
+    names = {1: "veg", 2: "built", 3: "water"}
+    for i, ni in names.items():
+        for j, nj in names.items():
+            sel = ward & (a == i) & (b == j)
+            counts[f"m_{ni}_{nj}"] = int(sel.sum())
+            counts[f"m_{ni}_{nj}_interior"] = int((sel & ~bnd).sum())
+    stats = json.loads((ROOT / "unity/UrbanLens/Assets/UrbanLens/Data/stats.json").read_text())["pixel_counts"]
+    full = {"veg": "vegetation", "built": "builtup", "water": "water"}
+    for ni in names.values():
+        assert sum(counts[f"m_{ni}_{nj}"] for nj in names.values()) == stats["2018"][full[ni]], ni
+        assert sum(counts[f"m_{nj}_{ni}"] for nj in names.values()) == stats["2025"][full[ni]], ni
+    off = [f"m_{ni}_{nj}" for ni in names.values() for nj in names.values() if ni != nj]
+    assert sum(counts[k] for k in off) == counts["changed"]
+    assert sum(counts[k + "_interior"] for k in off) == counts["interior"]
+    assert counts["m_veg_built"] == counts["veg_to_built"] and counts["m_built_veg"] == counts["built_to_veg"]
+
     # Change group per cell for the outline flags: 0 unchanged, 1 veg->built, 2 built->veg, 3 other.
     grp = np.where(~changed, 0, np.where((a == 1) & (b == 2), 1, np.where((a == 2) & (b == 1), 2, 3))).astype(np.int8)
     p = np.pad(grp, 1, constant_values=0)

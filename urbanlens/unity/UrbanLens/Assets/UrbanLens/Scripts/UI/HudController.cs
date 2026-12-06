@@ -18,7 +18,7 @@ namespace UrbanLens.UI
     /// Every text and number comes from the same builders as DashboardController, which stays as a hidden fallback
     /// (F10) until the 5.7 provenance check passes. Tab hides the HUD (and its blur pass).
     /// </summary>
-    public class HudController : MonoBehaviour
+    public partial class HudController : MonoBehaviour
     {
         [SerializeField] private StudyAreaManager study;
         [SerializeField] private TextAsset changeCounts;
@@ -111,7 +111,8 @@ namespace UrbanLens.UI
             }
             markerK = Mathf.MoveTowards(markerK, target, Time.unscaledDeltaTime * 3f);
             if (timelineMarker != null) timelineMarker.anchorMin = timelineMarker.anchorMax = new Vector2(markerK, 0.5f);
-            if (Time.frameCount % 10 == 0) Refresh();   // lens, wipe, tour and style live outside StateChanged
+            if (Time.frameCount % 10 == 0) Refresh();
+            UpdateHover();   // lens, wipe, tour and style live outside StateChanged
         }
 
         public void SetVisible(bool on)
@@ -143,6 +144,7 @@ namespace UrbanLens.UI
             BuildCard();
             BuildTimeline();
             BuildKeyStrip();
+            BuildHover();
         }
 
         private void BuildRail()
@@ -246,6 +248,7 @@ namespace UrbanLens.UI
                 Label(p, "Grid " + s.GridCols + " x " + s.GridRows + " px at 10 m, " + s.Crs + ". Bounding box " +
                          DashboardController.Fmt(s.WidthM / 1000.0, "F2") + " km x " + DashboardController.Fmt(s.HeightM / 1000.0, "F2") +
                          " km. Scene units: 1 unit = 1 m.", 12, Faint);
+                AreaChart(p);
                 Section(p, "Area statistics (hectares, classifier)");
                 Mono(Label(p, DashboardController.BuildAreaStats(s), 13, Ink));
                 Section(p, "Legend");
@@ -263,6 +266,7 @@ namespace UrbanLens.UI
                 Legend(p, V2B, "Vegetation to built-up: " + DashboardController.Px(cc, "veg_to_built") + " cells (" + DashboardController.Px(cc, "veg_to_built_interior") + " interior)");
                 Legend(p, B2V, "Built-up to vegetation: " + DashboardController.Px(cc, "built_to_veg") + " cells (" + DashboardController.Px(cc, "built_to_veg_interior") + " interior)");
                 Legend(p, Other, "Other change involving the water class: " + DashboardController.Px(cc, "other_involving_water") + " cells (not quantified; water change is reported from NDWI)");
+                FlowChart(p, cc);
                 CaveatText(p, "Per-pixel class differences between two separately classified years, detected between dry-season composites. " +
                     DashboardController.Px(cc, "boundary") + " of " + DashboardController.Px(cc, "changed") + " changed cells (" +
                     DashboardController.Pct(cc, "boundary", "changed") + ") lie next to a class boundary in either year and are probable classifier noise; " +
@@ -285,12 +289,14 @@ namespace UrbanLens.UI
             Page(card.transform, p =>
             {
                 Label(p, "Surface water (NDWI mask, canonical change measure)", 17, Ink, FontStyle.Bold);
+                NdwiChart(p);
                 Mono(Label(p, DashboardController.BuildWaterStats(s), 13, Ink));
                 CaveatText(p, "Classifier water and NDWI water are different measurements and are reported separately. Change is reported from the NDWI mask.");
             });
             Page(card.transform, p =>
             {
                 Label(p, "Accuracy and validation", 17, Ink, FontStyle.Bold);
+                AccuracyChart(p);
                 Label(p, DashboardController.BuildAccuracy(s), 14, Ink);
                 CaveatText(p, "2025 validated against 2021 labels; 2018 unverified.");
             });
@@ -438,7 +444,7 @@ namespace UrbanLens.UI
             return go.transform;
         }
 
-        private void Page(Transform card, Action<Transform> fill, bool scroll = false)
+        private void Page(Transform card, Action<Transform> fill, bool scroll = true)
         {
             var page = new GameObject("Page", typeof(RectTransform));
             page.transform.SetParent(card, false);

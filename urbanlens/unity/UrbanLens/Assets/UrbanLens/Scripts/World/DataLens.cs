@@ -28,6 +28,10 @@ namespace UrbanLens.World
         private Vector2 pressPos;
         private bool pressed;
 
+        /// <summary>Test hook (agent scripts): a screen position used instead of the mouse. Null in normal use.</summary>
+        public static Vector2? CursorOverride;
+        public static Vector2 Cursor(Mouse m) => CursorOverride ?? (m != null ? m.position.ReadValue() : Vector2.zero);
+
         public bool On { get; private set; }
         public bool Pinned { get; set; }
         public Vector2 Center { get; set; }
@@ -75,7 +79,7 @@ namespace UrbanLens.World
             var mouse = Mouse.current;
             if (On && mouse != null && cam != null && !Dev.LookdevRunner.Running)
             {
-                Vector2 mp = mouse.position.ReadValue();
+                Vector2 mp = Cursor(mouse);
                 bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
                 bool wipe = YearFront.Active && FindWipe();
                 // A click (press and release without moving) pins or unpins; drags stay with the camera and wipe.
@@ -111,10 +115,11 @@ namespace UrbanLens.World
         }
 
         /// <summary>Where the cursor ray meets the terrain surface (march, then bisect).</summary>
-        private bool Ground(Vector2 screen, out Vector2 xz)
+        public bool Ground(Vector2 screen, out Vector2 xz)
         {
             xz = default;
-            if (world == null || world.Terrain == null) return false;
+            if (cam == null) cam = UnityEngine.Camera.main;
+            if (cam == null || world == null || world.Terrain == null) return false;
             var t = world.Terrain;
             var ray = cam.ScreenPointToRay(screen);
             float step = Mathf.Max(4f, (orbit != null ? orbit.Distance : 2000f) / 120f), prev = 0f;
