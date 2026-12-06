@@ -801,3 +801,81 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   - The text dashboard covers about a third of the view.
   - The tilt-shift depth of field at 650 m blurs most of each stop, so the change-tour stops need their own focus
     distance (5.0b).
+
+## 2026-12-06 – Phase 5.0: inventory, overlay prototypes, HUD layout mock-ups (check-in pending)
+
+- **Inventory:** `reports/phase5_ui_inventory.md` lists every item the current dashboard shows, with its source file.
+  The 5.7 UI provenance check uses it to make sure nothing is dropped.
+- **Overlay prototypes** (`AgentScripts/Phase5Proto.cs`; sheet `reports/phase5_lookdev/p5_overlay_directions.jpg`):
+  - Current glass, plus three directions:
+    1. Contour: class edges only, near the ground.
+    2. Change glow: classes hidden.
+    3. Lens: data only inside a circle.
+  - Prototype values go through the renderer's MaterialPropertyBlock and are runtime only; nothing is saved.
+  - The lens is a new `_Lens` uniform in `UrbanLens/Hologram`, off by default. The shader now skips unlit cells
+    through one path, so the lens ring can be drawn.
+  - Mask fidelity re-run after the change: 8/8 IoU 1.00000.
+- **HUD layout mock-ups** (`reports/phase5_lookdev/hud_mockups.html`): A rail + card, B corner widgets, C bottom dock.
+  - Drawn over the Phase 3 final renders, with CSS backdrop blur for the glass.
+  - Every number comes from `stats.json` or `change_counts.json`. Hectares from cells use 0.01 ha per cell.
+  - Pencil was not running, so the mock-ups were made in HTML instead.
+- **Check-in 1 decided (2026-12-06):**
+  - **Overlay: lens + change glow.** The model is photoreal by default, and a movable lens shows the data. Inside
+    the lens the change glow is the default, with the classes on demand.
+  - **HUD: A, rail + card.** Left control rail, right tabbed results card, and a bottom timeline with Transition,
+    Wipe and Tour.
+
+## 2026-12-06 – Phase 5.0b: year-aware roads
+
+- **Rule (same as buildings):** a road stretch is hidden in 2018 when its 10 m cell is not built-up in 2018 and is
+  built-up in 2025. Derived from the classification, not a dated road record.
+- **Data:** `pipeline/phase5/prepare_road_years.py` writes `Assets/UrbanLens/Data/Phase2/road_new_cells.bytes`
+  (a bitmask over the 980 × 920 grid, 50,184 cells). It asserts the vegetation → built-up count against
+  `change_counts.json` (49,754).
+- **Mesh:** `RoadNetwork.Build` flags each dense road vertex. Runs shorter than 5 vertices are cleared, so single
+  noisy boundary cells do not punch gaps into a road. The flag goes to UV1.
+- **Shader:** `UrbanLens/Road` clips flagged fragments by `UL_YearHere` (new global `_UL_Year`, or the year front
+  while the transition or wipe runs), so the roads draw in with the transition and split at the wipe line. Only the
+  lit pass clips; depth priming is off on both tiers and roads cast no shadows, so the depth passes need no change.
+- **Result:** 47.7 of 1,589.9 km of road hidden in 2018 (3.0 %). Rail is unchanged.
+- **Check at stop A** (`reports/phase5_lookdev/p5_roads_A.jpg`, 2018 / 2025 / wipe): the 2018 woodland no longer has
+  the 2025 street grid through it; the grid appears in 2025 and splits correctly at the wipe line.
+- **Noted for the tour:** the tilt-shift depth of field still blurs most of the frame at 650 m, so the tour stops get
+  their own focus distance.
+
+## 2026-12-06 – Phase 5.0b: change tour
+
+- **Keys:** `F1`–`F3` fly to stops A–C; `Esc` or `R` leaves. Panning more than 700 m away or zooming out past 3×
+  the stop distance also leaves. The HUD will get buttons for the same `ChangeTour.Go(i)`.
+- **Numbers:** `pipeline/phase5/prepare_tour.py` writes `Assets/UrbanLens/Data/tour_stops.json`. It counts each
+  500 m window from the same masks and boundary rule as the change view, asserts the whole-ward totals against the
+  published counts, and asserts the interior vegetation → built-up counts found when the stops were picked
+  (580, 519, 404).
+  - Stop A: 1,180 cells vegetation → built-up (580 away from boundaries), 19 built-up → vegetation. Vegetation
+    19.50 → 7.78 ha, built-up 3.93 → 15.54 ha.
+  - Labels are only directions (north-west, south-east, south), with no claim about what was built.
+- **Caption** (temporary OnGUI until the HUD) carries the classification, 2018-unverified and no-causes caveats.
+- **Camera:** new `OrbitCamera.FlyTo` (smooth, log-space zoom, a small arc on long flights; any mouse input
+  cancels it).
+- **Focus:** at a stop the tilt-shift strength drops from 0.03 to 0.012 and the sharp band widens from 4 % to 30 %
+  of the focus distance, so the stop is sharp. Leaving restores the values.
+- **Wipe:** turning the wipe on at a stop puts the line on the stop (checked: x = −2710 at A).
+- **Check:** `reports/phase5_lookdev/p5_tour_A.jpg`, 2018 vs 2025 at stop A with the overlay off.
+
+## 2026-12-06 – Phase 5.0c: data lens with change glow (check-in 1 choice built)
+
+- **`World/DataLens.cs`** (on the world object):
+  - On by default. The model is photoreal and the hologram data shows only inside a circle that follows the cursor
+    over the diorama (ray marched onto the terrain).
+  - Left click pins or unpins it. `L` turns the lens off, which gives the full-field Phase 4 overlay. `-` and `=`
+    resize it; the radius is 0.3 × the camera distance (30–1,800 m) times that scale.
+  - Inside the lens the change glow is the default. A class key (`C`, `V`, `B`, `W`) switches the lens to classes,
+    and `X` brings change back.
+  - At a change-tour stop the lens pins on the stop; leaving the tour unpins it.
+  - During lookdev runs an unpinned lens is hidden, so the shots stay deterministic.
+- **`HologramField.SetLens`** owns the `_Lens` value; the sheet stays enabled with no layers on, so an empty lens still
+  shows its ring.
+- **Shader:** the ring is now a thin cyan line (about 2–3 px, lower emission) after the first version bloomed into a
+  thick white band. Interior change cells pulse gently (`_Pulse` 0.2, a slow sine on the fill).
+- **Mask fidelity after the change:** 8/8 at IoU 1.00000 (`p5_lens`; classes, change 64,676 lit, interior 7,174).
+- **Sheets:** `reports/phase5_lookdev/p5_lens_first.jpg` (start view, stop A, S2).

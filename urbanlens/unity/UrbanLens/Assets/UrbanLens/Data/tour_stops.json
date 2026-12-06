@@ -1,0 +1,89 @@
+{
+  "note": "Counts of 10 m cells in a 500 m window around each stop; same masks and boundary rule as change_counts.json. Classification-derived, not verified change.",
+  "stops": [
+    {
+      "id": "A",
+      "label": "north-west",
+      "x": -2710,
+      "z": 2230,
+      "yaw": 35,
+      "pitch": 28,
+      "distance": 650,
+      "window_m": 500,
+      "ward_cells": 2350,
+      "changed": 1220,
+      "boundary": 640,
+      "interior": 580,
+      "veg_to_built": 1180,
+      "veg_to_built_interior": 580,
+      "built_to_veg": 19,
+      "built_to_veg_interior": 0,
+      "area_ha_2018": {
+        "vegetation": 19.5,
+        "builtup": 3.93,
+        "water": 0.07
+      },
+      "area_ha_2025": {
+        "vegetation": 7.78,
+        "builtup": 15.54,
+        "water": 0.18
+      }
+    },
+    {
+      "id": "B",
+      "label": "south-east",
+      "x": 3830,
+      "z": -2140,
+      "yaw": 35,
+      "pitch": 28,
+      "distance": 650,
+      "window_m": 500,
+      "ward_cells": 2500,
+      "changed": 1387,
+      "boundary": 867,
+      "interior": 520,
+      "veg_to_built": 1292,
+      "veg_to_built_interior": 519,
+      "built_to_veg": 83,
+      "built_to_veg_interior": 1,
+      "area_ha_2018": {
+        "vegetation": 17.55,
+        "builtup": 7.39,
+        "water": 0.06
+      },
+      "area_ha_2025": {
+        "vegetation": 5.45,
+        "builtup": 19.47,
+        "water": 0.08
+      }
+    },
+    {
+      "id": "C",
+      "label": "south",
+      "x": 1740,
+      "z": -1440,
+      "yaw": 35,
+      "pitch": 28,
+      "distance": 650,
+      "window_m": 500,
+      "ward_cells": 1978,
+      "changed": 1005,
+      "boundary": 601,
+      "interior": 404,
+      "veg_to_built": 958,
+      "veg_to_built_interior": 404,
+      "built_to_veg": 39,
+      "built_to_veg_interior": 0,
+      "area_ha_2018": {
+        "vegetation": 15.43,
+        "builtup": 4.35,
+        "water": 0.0
+      },
+      "area_ha_2025": {
+        "vegetation": 6.16,
+        "builtup": 13.54,
+        "water": 0.08
+      }
+    }
+  ]
+}

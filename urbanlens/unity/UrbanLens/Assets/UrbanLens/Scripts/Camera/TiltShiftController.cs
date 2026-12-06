@@ -31,6 +31,7 @@ namespace UrbanLens.Camera
 
         public bool Enabled { get => effectEnabled; set => effectEnabled = value; }
         public float Strength { get => strength; set => strength = Mathf.Clamp(value, 0f, 0.1f); }
+        public float FocusRange { get => focusRange; set => focusRange = Mathf.Clamp(value, 0f, 0.5f); }
 
         private void OnEnable()
         {

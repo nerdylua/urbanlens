@@ -21,6 +21,7 @@ namespace UrbanLens.World
         private static readonly int ModeId = Shader.PropertyToID("_Mode");
         private static readonly int ChangeId = Shader.PropertyToID("_Change");
         private static readonly int ChangeVisId = Shader.PropertyToID("_ChangeVis");
+        private static readonly int LensId = Shader.PropertyToID("_Lens");
 
         [SerializeField] private UrbanLensWorld world;
         [SerializeField] private StudyAreaManager manager;
@@ -39,7 +40,25 @@ namespace UrbanLens.World
         private MeshRenderer holo;
         private MaterialPropertyBlock block;
 
+        private Vector4 lens;   // (x, z, radius m, on): DataLens
+
         public Style CurrentStyle => style;
+        public Vector4 Lens => lens;
+
+        /// <summary>Data lens (Phase 5): the data is drawn only inside the circle. Styling only; which cells are
+        /// lit inside it is unchanged.</summary>
+        public void SetLens(Vector4 l)
+        {
+            if (l == lens) return;
+            bool onChanged = (l.w > 0.5f) != (lens.w > 0.5f);
+            lens = l;
+            if (holo == null) return;
+            if (onChanged) { Apply(); return; }
+            block ??= new MaterialPropertyBlock();
+            holo.GetPropertyBlock(block);
+            block.SetVector(LensId, lens);
+            holo.SetPropertyBlock(block);
+        }
         public Renderer Renderer => holo;
 
         private void OnEnable() { if (manager != null) manager.StateChanged += Apply; }
@@ -138,8 +157,9 @@ namespace UrbanLens.World
             block.SetFloat(ModeId, changeOn ? 1f : 0f);
             if (change != null) block.SetTexture(ChangeId, change);
             block.SetVector(ChangeVisId, new Vector4(1, 1, 1, cv == StudyAreaManager.ChangeView.InteriorOnly ? 0 : 1));
+            block.SetVector(LensId, lens);
             holo.SetPropertyBlock(block);
-            holo.enabled = changeOn || vis.x + vis.y + vis.z > 0;
+            holo.enabled = changeOn || vis.x + vis.y + vis.z > 0 || lens.w > 0.5f;   // an empty lens still shows its ring
         }
     }
 }

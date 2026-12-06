@@ -41,6 +41,7 @@ Shader "UrbanLens/Road"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "YearFront.hlsl"
 
             TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
             float _AsphaltScale, _BallastScale, _IsRail;
@@ -51,6 +52,7 @@ Shader "UrbanLens/Road"
                 float3 normalOS   : NORMAL;
                 float4 color      : COLOR;
                 float2 uv0        : TEXCOORD0;
+                float2 uv1        : TEXCOORD1;   // x = 1: stretch new since 2018 (RoadNetwork, Phase 5.0b)
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -62,6 +64,7 @@ Shader "UrbanLens/Road"
                 float4 color      : TEXCOORD2;
                 float2 uv0        : TEXCOORD3;
                 half   fog        : TEXCOORD4;
+                float  isNew      : TEXCOORD5;
             };
 
             Varyings Vert(Attributes v)
@@ -72,7 +75,7 @@ Shader "UrbanLens/Road"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
-                o.color = v.color; o.uv0 = v.uv0;
+                o.color = v.color; o.uv0 = v.uv0; o.isNew = v.uv1.x;
                 o.fog = ComputeFogFactor(p.positionCS.z);
                 return o;
             }
@@ -97,6 +100,8 @@ Shader "UrbanLens/Road"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                // Year-aware roads: stretches new since 2018 are absent in 2018 (and behind the 2018 side of the front).
+                if (i.isNew > 0.5) clip(UL_YearHere(i.positionWS) - 0.5);
                 float3 V = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float3 N = normalize(i.normalWS);
                 if (dot(N, V) < 0) N = -N;                       // skirts are double-sided

@@ -7,6 +7,11 @@
 
 // x = front world x (m), y = active (0/1), z = ramp width (m, soft edge), w = year on the WEST side (0 = 2018, 1 = 2025)
 float4 _UL_Front;
+// Current year when the front is inactive: 0 = 2018, 1 = 2025 (UrbanLensWorld.ApplyState).
+float _UL_Year;
+
+// 0 = 2018 .. 1 = 2025 here, whether or not the front is active.
+float UL_YearHere(float3 positionWS);
 
 bool UL_FrontActive() { return _UL_Front.y > 0.5; }
 
@@ -16,6 +21,8 @@ float UL_Year01(float3 positionWS)
     float east = saturate((positionWS.x - _UL_Front.x) / max(_UL_Front.z, 1e-3) + 0.5);
     return lerp(_UL_Front.w, 1 - _UL_Front.w, east);
 }
+
+float UL_YearHere(float3 positionWS) { return UL_FrontActive() ? UL_Year01(positionWS) : _UL_Year; }
 
 // Hard side: 0 = 2018, 1 = 2025.
 float UL_Side(float3 positionWS) { return step(0.5, UL_Year01(positionWS)); }

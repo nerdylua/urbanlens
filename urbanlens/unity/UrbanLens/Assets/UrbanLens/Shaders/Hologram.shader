@@ -28,6 +28,8 @@ Shader "UrbanLens/Hologram"
         _ColVegToBuilt("Vegetation to built-up colour", Color) = (1.0, 0.22, 0.78, 1)
         _ColBuiltToVeg("Built-up to vegetation colour", Color) = (0.2, 1.0, 0.65, 1)
         _ColOther("Other change (involves water class)", Color) = (0.72, 0.7, 0.9, 1)
+        _Lens("Lens (x, z, radius m, on)", Vector) = (0, 0, 800, 0)
+        _Pulse("Change pulse (interior change cells)", Range(0, 0.5)) = 0.2
     }
 
     SubShader
@@ -55,7 +57,7 @@ Shader "UrbanLens/Hologram"
             CBUFFER_START(UnityPerMaterial)
                 float4 _ColBuilt, _ColVeg, _ColWater, _Visible;
                 float4 _ChangeVis, _ColVegToBuilt, _ColBuiltToVeg, _ColOther;
-                float _Mode;
+                float _Mode; float4 _Lens; float _Pulse;
                 float _Style, _Fill, _Emission, _EdgeWidth, _EdgeBoost, _ScanPeriod, _SweepPeriod, _Intensity;
             CBUFFER_END
 
@@ -82,19 +84,33 @@ Shader "UrbanLens/Hologram"
                 float2 g = (i.positionWS.xz + GridHalf) / Cell;
                 int2 c = (int2)floor(g);
                 if (any(c < 0) || any(c >= GridSize)) discard;
-                float3 col; float lit; float4 tx; float bnd = 0;
+                // Phase 5 data lens (DataLens.cs): data only inside a circle, with a thin ring. Styling only: inside the
+                // lens the lit cells are exactly as without it; the ring is drawn on every cell it crosses.
+                float lensIn = 1, ring = 0;
+                if (_Lens.w > 0.5)
+                {
+                    float ld = distance(i.positionWS.xz, _Lens.xy);
+                    float lw = max(fwidth(ld), 1e-3);
+                    lensIn = 1 - smoothstep(_Lens.z - 3 * lw, _Lens.z, ld);
+                    ring = exp(-pow((ld - _Lens.z) / (1.4 * lw), 2));   // ~2-3 px line
+                }
+                float3 col = 0; float lit = 0; float4 tx = 0; float bnd = 0;
+                bool dataOff = false;
                 if (_Mode > 0.5)
                 {
                     // Change view: a cell is lit only if its class differs between the two masks.
                     tx = LOAD_TEXTURE2D(_Change, c);
                     int from = (int)round(tx.r * 3), to = (int)round(tx.g * 3);
-                    if (from == to || from == 0 || to == 0) discard;
-                    bnd = step(0.5, tx.b);
-                    float3 grp = float3(from == 1 && to == 2, from == 2 && to == 1, 0);
-                    grp.z = 1 - grp.x - grp.y;
-                    lit = dot(grp, _ChangeVis.xyz) * lerp(1, _ChangeVis.w, bnd);
-                    if (lit <= 0) discard;
-                    col = grp.x * _ColVegToBuilt.rgb + grp.y * _ColBuiltToVeg.rgb + grp.z * _ColOther.rgb;
+                    if (from == to || from == 0 || to == 0) dataOff = true;
+                    else
+                    {
+                        bnd = step(0.5, tx.b);
+                        float3 grp = float3(from == 1 && to == 2, from == 2 && to == 1, 0);
+                        grp.z = 1 - grp.x - grp.y;
+                        lit = dot(grp, _ChangeVis.xyz) * lerp(1, _ChangeVis.w, bnd);
+                        if (lit <= 0) dataOff = true;
+                        col = grp.x * _ColVegToBuilt.rgb + grp.y * _ColBuiltToVeg.rgb + grp.z * _ColOther.rgb;
+                    }
                 }
                 else
                 {
@@ -102,9 +118,18 @@ Shader "UrbanLens/Hologram"
                        : (UL_Side(i.positionWS) > 0.5 ? LOAD_TEXTURE2D(_UL_Classes2025, c) : LOAD_TEXTURE2D(_UL_Classes2018, c));
                     float3 w = step(0.5, tx.rgb) * _Visible.xyz;
                     lit = max(w.x, max(w.y, w.z));
-                    if (lit <= 0) discard;
+                    if (lit <= 0) dataOff = true;
                     col = (w.x * _ColBuilt.rgb + w.y * _ColVeg.rgb + w.z * _ColWater.rgb) / max(w.x + w.y + w.z, 1e-4);
                 }
+
+                // Outside the lens, or an unlit cell: only the lens ring (if any) is drawn.
+                if (dataOff || lensIn <= 0)
+                {
+                    if (ring < 0.01) discard;
+                    float ra = ring * 0.35 * _Intensity;
+                    return half4(float3(0.55, 0.85, 1.0) * ring * _Emission * 0.55 * _Intensity, ra);
+                }
+                lit *= lensIn;
 
                 float2 f = g - c;                      // position inside the cell, 0..1
                 float2 px = max(fwidth(g), 1e-5);      // cells per screen pixel
@@ -162,12 +187,14 @@ Shader "UrbanLens/Hologram"
                     fill *= lerp(1.4, 0.6 + 1.6 * hatch, smoothstep(4, 10, cellPx));
                     edge *= 0.5;
                 }
-                else if (_Mode > 0.5) { fill *= 3.2; edge *= 1.6; }   // interior change: the robust part
+                else if (_Mode > 0.5) { fill *= 3.2 * (1 + _Pulse * sin(t * 2.4)); edge *= 1.6; }   // interior change: the robust part, a slow pulse
 
                 // Glass (style 0) is the plain fill + edges; all styles share the edge line.
                 // Light-like: mostly added light, only a little of the model is covered (alpha), so it reads as projected.
                 float a = saturate((fill * 0.45 + edge * 0.5 + glow * 0.15) * lit) * _Intensity * graze;
                 float3 e = col * _Emission * (fill * lit + edge * lit * _EdgeBoost + glow * lit) * _Intensity * graze;
+                e += float3(0.55, 0.85, 1.0) * ring * _Emission * 0.55 * _Intensity;
+                a = max(a, ring * 0.35 * _Intensity);
                 return half4(e, a);
             }
             ENDHLSL

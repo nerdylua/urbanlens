@@ -11,6 +11,9 @@ namespace UrbanLens.World
     /// Vertex colour r = class index / 14, g = width / 32 m, b = per-segment hash.
     /// UV0 = (across: 0..1 on the top surface, below 0 / above 1 on the side skirts; metres along).
     /// Side skirts hide the lift above the DEM: vertical kerbs for major roads (motorway..secondary), sloped ballast shoulders for rail.
+    /// UV1.x = 1 on stretches "new since 2018" (Phase 5.0b): runs of at least MinNewRun vertices on cells this project's
+    /// classification marks not built-up in 2018 and built-up in 2025 (pipeline/phase5/prepare_road_years.py). The
+    /// Road shader hides them in the 2018 view. Derived from the classification, not from dated road records.
     /// Major classes sit slightly higher than minor ones so overlapping ribbons at junctions resolve by class
     /// instead of z-fighting.
     /// </summary>
@@ -19,6 +22,25 @@ namespace UrbanLens.World
         public const int RailClass = 13;
 
         public struct Segment { public int Class; public float Width; public Vector2[] Pts; }
+
+        /// Minimum run of flagged vertices (10 m apart) before a stretch is treated as new: 5 = about 50 m.
+        public const int MinNewRun = 5;
+        /// Length statistics of the last Build with a cell mask (metres).
+        public static float LastTotalM, LastNewM;
+
+        /// Cell mask from road_new_cells.bytes: int32 cols, int32 rows, bits row 0 = north, LSB first.
+        public static System.Func<Vector2, bool> LoadNewCells(byte[] bytes)
+        {
+            int cols = System.BitConverter.ToInt32(bytes, 0), rows = System.BitConverter.ToInt32(bytes, 4);
+            float hx = cols * 5f, hz = rows * 5f;   // 10 m cells, origin at the grid centre
+            return p =>
+            {
+                int c = Mathf.FloorToInt((p.x + hx) / 10f), r = Mathf.FloorToInt((hz - p.y) / 10f);
+                if (c < 0 || r < 0 || c >= cols || r >= rows) return false;
+                int i = r * cols + c;
+                return (bytes[8 + (i >> 3)] & (1 << (i & 7))) != 0;
+            };
+        }
 
         public static List<Segment> Load(byte[] bytes)
         {
@@ -39,19 +61,21 @@ namespace UrbanLens.World
 
         /// <summary>Builds ribbon meshes (split to stay small) for segments whose class passes the filter.</summary>
         public static List<Mesh> Build(List<Segment> segs, System.Func<int, bool> classFilter, GeoTerrain terrain,
-                                       float lift, float maxStep, string name, float shoulder = 0f)
+                                       float lift, float maxStep, string name, float shoulder = 0f,
+                                       System.Func<Vector2, bool> isNewCell = null)
         {
+            if (isNewCell != null) { LastTotalM = 0; LastNewM = 0; }
             var meshes = new List<Mesh>();
-            var v = new List<Vector3>(); var col = new List<Color>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            var v = new List<Vector3>(); var col = new List<Color>(); var uv = new List<Vector2>(); var uv1 = new List<Vector2>(); var tri = new List<int>();
             var dense = new List<Vector2>();
             void Flush()
             {
                 if (v.Count == 0) return;
                 var m = new Mesh { name = $"{name}_{meshes.Count}", indexFormat = IndexFormat.UInt32 };
-                m.SetVertices(v); m.SetColors(col); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+                m.SetVertices(v); m.SetColors(col); m.SetUVs(0, uv); m.SetUVs(1, uv1); m.SetTriangles(tri, 0);
                 m.RecalculateNormals(); m.RecalculateBounds();
                 meshes.Add(m);
-                v.Clear(); col.Clear(); uv.Clear(); tri.Clear();
+                v.Clear(); col.Clear(); uv.Clear(); uv1.Clear(); tri.Clear();
             }
 
             foreach (var s in segs)
@@ -66,6 +90,25 @@ namespace UrbanLens.World
                 }
                 dense.Add(s.Pts[s.Pts.Length - 1]);
                 if (dense.Count < 2) continue;
+
+                // Year flags per vertex, keeping only runs of >= MinNewRun (single noisy cells never cut a road).
+                var isNew = new bool[dense.Count];
+                if (isNewCell != null)
+                {
+                    for (int k = 0; k < dense.Count; k++) isNew[k] = isNewCell(dense[k]);
+                    for (int k = 0; k < dense.Count;)
+                    {
+                        if (!isNew[k]) { k++; continue; }
+                        int e = k; while (e < dense.Count && isNew[e]) e++;
+                        if (e - k < MinNewRun) for (int q = k; q < e; q++) isNew[q] = false;
+                        k = e;
+                    }
+                    for (int k = 1; k < dense.Count; k++)
+                    {
+                        float d = Vector2.Distance(dense[k - 1], dense[k]);
+                        LastTotalM += d; if (isNew[k] && isNew[k - 1]) LastNewM += d;
+                    }
+                }
 
                 float half = s.Width * 0.5f, along = 0f;
                 float hash = Hash(s.Pts[0]);
@@ -89,6 +132,7 @@ namespace UrbanLens.World
                     v.Add(left[k]); v.Add(right[k]);
                     col.Add(c); col.Add(c);
                     uv.Add(new Vector2(0, along)); uv.Add(new Vector2(1, along));
+                    var f = new Vector2(isNew[k] ? 1 : 0, 0); uv1.Add(f); uv1.Add(f);
                 }
                 for (int k = 0; k < n - 1; k++)
                 {
@@ -110,6 +154,7 @@ namespace UrbanLens.World
                         float bx = top.x + o.x, bz = top.z + o.y;
                         v.Add(top); v.Add(new Vector3(bx, terrain.SurfaceHeightAt(bx, bz) - 0.3f, bz));
                         col.Add(c); col.Add(c);
+                        var f1 = new Vector2(isNew[k] ? 1 : 0, 0); uv1.Add(f1); uv1.Add(f1);
                         float u0 = sd == 0 ? 0f : 1f, u1 = sd == 0 ? skirtU : 1f - skirtU;
                         uv.Add(new Vector2(u0, alongs[k])); uv.Add(new Vector2(u1, alongs[k]));
                     }

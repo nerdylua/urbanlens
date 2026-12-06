@@ -102,6 +102,7 @@ and are reported separately.
 - Water precision is 0.489. Many predicted water pixels disagree with the reference.
 - Terrain is the Copernicus GLO-30 surface model (30 m DSM, includes buildings and canopy), shown with vertical exaggeration.
 - 3D building heights are illustrative per building (GHSL 100 m neighbourhood averages). Buildings hidden in the 2018 view are derived from the 2018 classification, not dated observations. See `reports/decisions.md` (2026-12-04).
+- Roads are current Overture data. Since Phase 5.0b, road stretches on cells that were not built-up in 2018 and are built-up in 2025 are hidden in the 2018 view (47.7 of 1,589.9 km), by the same classification rule as buildings. This is derived, not a dated road record.
 - The Unity masks are classification-derived. Continuous indices are not visualised.
 - Presentation detail added in Phase 3 is illustrative, not observed: facade and rooftop detail, ground and road
   surface texture, road markings, tree species and wind, shrubs, water ripples, the cut-section geology of the

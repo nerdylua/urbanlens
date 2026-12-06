@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UrbanLens – Phase 5 HUD layout mock-ups</title>
+<style>
+  :root {
+    --veg: #2ecc71; --built: #e84d3d; --water: #3399db;
+    --v2b: #ff38c7; --b2v: #33ffa6; --other: #b8b3e6;
+    --ink: #eef3f8; --dim: #a9b4c2; --faint: #6f7b8a; --accent: #66c2ff;
+    --glass: rgba(14, 18, 26, 0.42); --line: rgba(255, 255, 255, 0.13);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0d11; color: var(--ink); font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  header.page { padding: 28px 40px 8px; max-width: 1680px; margin: 0 auto; }
+  header.page h1 { font-size: 22px; margin: 0 0 6px; font-weight: 600; }
+  header.page p { margin: 0 0 4px; color: var(--dim); font-size: 14px; line-height: 1.5; max-width: 1100px; }
+  section.option { max-width: 1680px; margin: 26px auto 40px; padding: 0 40px; }
+  section.option h2 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  section.option .why { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
+  .frame { position: relative; width: 1600px; height: 900px; border-radius: 10px; overflow: hidden;
+           background-size: cover; background-position: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .bg-s2 { background-image: url("hud_bg_s2.jpg"); }
+  .bg-s1 { background-image: url("hud_bg_s1.jpg"); }
+
+  /* glass */
+  .glass { position: absolute; background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+           backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+           box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.28); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+           background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
+  .t-title { font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .t-sub { font-size: 12px; color: var(--dim); }
+  .t-cap { font-size: 11px; color: var(--faint); line-height: 1.45; }
+  .num { font-family: "IBM Plex Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 3px 9px; border-radius: 999px;
+           border: 1px solid rgba(255,200,90,.45); color: #ffd27a; background: rgba(255,190,60,.08); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg span { padding: 6px 14px; font-size: 13px; color: var(--dim); }
+  .seg span.on { background: rgba(102,194,255,.22); color: var(--ink); }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; font-size: 12px;
+          border: 1px solid var(--line); color: var(--ink); background: rgba(255,255,255,.04); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .chip.off { color: var(--faint); } .chip.off i { opacity: .35; }
+  .key { font-family: Consolas, monospace; font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+  .tabs span { font-size: 12px; padding: 8px 10px; color: var(--dim); }
+  .tabs span.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--dim); font-size: 15px; }
+  .icon.on { background: rgba(102,194,255,.18); color: var(--ink); }
+  .timeline { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
+  .tl-track { position: relative; height: 4px; flex: 1; background: rgba(255,255,255,.14); border-radius: 2px; }
+  .tl-dot { position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(102,194,255,.9); }
+  .tl-yr { font-size: 13px; font-weight: 600; }
+  .btn { font-size: 12px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--line); color: var(--ink); background: rgba(255,255,255,.05); }
+  .btn.primary { background: rgba(102,194,255,.22); border-color: rgba(102,194,255,.5); }
+  .caveat { border-left: 2px solid rgba(255,200,90,.6); padding-left: 8px; }
+  .foot { color: var(--faint); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>UrbanLens – Phase 5 glass HUD: three layout directions</h1>
+  <p>Mock-ups over a real render (Phase 3 final). The glass panels blur the model behind them, as the in-engine HUD will.
+     Every number comes from <code>stats.json</code> or <code>change_counts.json</code>. Hectares from cell counts use
+     1 cell = 10 m × 10 m = 0.01 ha. Charts start at zero, and both years share one axis.</p>
+  <p>Pick one direction (A, B or C). Spacing, blur strength, accent colour and fonts get tuned in the build.</p>
+</header>
+
+<section class="option">
+  <h2>A. Rail + card</h2>
+  <p class="why">A slim control rail on the left, one tabbed card on the right, and a timeline along the bottom. Most of
+     the model stays visible, and everything is one click away. The best fit for a desk demo with mouse and keyboard.</p>
+  <div class="frame bg-s2" id="A"></div>
+</section>
+
+<section class="option">
+  <h2>B. Corner widgets</h2>
+  <p class="why">Small floating widgets in the corners, with no rail. The most cinematic look, and it suits the Phase 6
+     film and screenshots. Less room for text, so the details sit behind (i) buttons.</p>
+  <div class="frame bg-s1" id="B"></div>
+</section>
+
+<section class="option">
+  <h2>C. Bottom dock</h2>
+  <p class="why">One wide dock along the bottom, like a map app. Charts sit side by side for quick comparison, and the
+     layout carries over to AR on a phone in landscape (Phase 7). It takes the bottom quarter of the view.</p>
+  <div class="frame bg-s2" id="C"></div>
+</section>
+
+<script>
+// Single data source (copied from Assets/UrbanLens/Data/stats.json and change_counts.json, 2026-12-06).
+const D = {
+  area: { veg: [2309.15, 1932.42], built: [927.68, 1303.92], water: [53.91, 54.40] },
+  ndwi: [13.40, 7.73], ndwiChange: -5.67, ndwiPct: -42.3,
+  cc: { changed: 64676, boundary: 57502, interior: 7174, v2b: 49754, b2v: 12283, other: 2639, v2bI: 6656, b2vI: 151 },
+  acc: { oa: 81.25, macroF1: 0.7565, f1: { veg: 0.8392, built: 0.7826, water: 0.6478 }, waterP: 0.4888, waterR: 0.9601, proxy2018: 58.1 }
+};
+const fmt = (v, d = 2) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const cells = v => v.toLocaleString("en-US");
+const pct = (a, b) => ((b - a) / a * 100);
+
+// Paired bars: 2018 outlined, 2025 solid, shared axis 0..2500 ha.
+function areaBars(w, showVals = true) {
+  const max = 2500, rows = [["Vegetation", "veg", "--veg"], ["Built-up", "built", "--built"], ["Water (classifier)", "water", "--water"]];
+  const bw = w - 150; let y = 6, s = "";
+  for (const [name, k, c] of rows) {
+    const [a, b] = D.area[k], d = b - a;
+    s += `<text x="0" y="${y + 10}" fill="#eef3f8" font-size="12">${name}</text>`;
+    s += `<text x="${w}" y="${y + 10}" fill="${d < 0 ? '#ff9a8a' : '#8fe3b0'}" font-size="11" text-anchor="end" class="num">${d > 0 ? '+' : ''}${fmt(d)} ha (${d > 0 ? '+' : ''}${fmt(pct(a, b), 1)}%)</text>`;
+    s += `<rect x="0" y="${y + 16}" width="${bw * a / max}" height="9" rx="2" fill="none" stroke="var(${c})" stroke-width="1.4"/>`;
+    s += `<rect x="0" y="${y + 29}" width="${bw * b / max}" height="9" rx="2" fill="var(${c})"/>`;
+    if (showVals) {
+      s += `<text x="${bw * a / max + 6}" y="${y + 24}" fill="#a9b4c2" font-size="10" class="num">2018 ${fmt(a)}</text>`;
+      s += `<text x="${bw * b / max + 6}" y="${y + 37}" fill="#eef3f8" font-size="10" class="num">2025 ${fmt(b)}</text>`;
+    }
+    y += 50;
+  }
+  for (const t of [0, 1000, 2000]) s += `<text x="${bw * t / max}" y="${y + 6}" fill="#6f7b8a" font-size="9" class="num">${t}</text>`;
+  s += `<text x="${bw}" y="${y + 6}" fill="#6f7b8a" font-size="9" text-anchor="end">ha</text>`;
+  return `<svg width="${w}" height="${y + 10}" style="overflow:visible">${s}</svg>`;
+}
+
+// Change flows: bars per transition, interior solid, boundary-adjacent hatched.
+function changeFlows(w) {
+  const rows = [["Vegetation → Built-up", D.cc.v2b, D.cc.v2bI, "--v2b"], ["Built-up → Vegetation", D.cc.b2v, D.cc.b2vI, "--b2v"],
+                ["Other (involves water)", D.cc.other, null, "--other"]];
+  const max = 50000, bw = w - 10; let y = 4, s = `<defs><pattern id="h" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="rgba(255,255,255,.06)"/><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,.45)" stroke-width="2"/></pattern></defs>`;
+  for (const [name, n, ni, c] of rows) {
+    s += `<text x="0" y="${y + 10}" fill="#eef3f8" font-size="12">${name}</text>`;
+    s += `<text x="${w}" y="${y + 10}" fill="#a9b4c2" font-size="11" text-anchor="end" class="num">${cells(n)} cells · ${fmt(n * 0.01)} ha</text>`;
+    const W = bw * n / max;
+    s += `<rect x="0" y="${y + 16}" width="${W}" height="11" rx="2" fill="var(${c})" opacity=".35"/>`;
+    s += `<rect x="0" y="${y + 16}" width="${W}" height="11" rx="2" fill="url(#h)"/>`;
+    if (ni != null) {
+      s += `<rect x="0" y="${y + 16}" width="${Math.max(bw * ni / max, 2)}" height="11" rx="2" fill="var(${c})"/>`;
+      s += `<text x="0" y="${y + 40}" fill="#a9b4c2" font-size="10" class="num">interior ${cells(ni)} cells (${fmt(ni * 0.01)} ha)</text>`;
+    } else s += `<text x="0" y="${y + 40}" fill="#6f7b8a" font-size="10">not quantified · water change is reported from NDWI</text>`;
+    y += 54;
+  }
+  return `<svg width="${w}" height="${y}" style="overflow:visible">${s}</svg>`;
+}
+
+function ndwiBars(w) {
+  const max = 15, bw = w - 70; const [a, b] = D.ndwi;
+  return `<svg width="${w}" height="54">
+    <text x="0" y="12" fill="#a9b4c2" font-size="11">2018</text><rect x="40" y="3" width="${bw * a / max}" height="11" rx="2" fill="none" stroke="var(--water)" stroke-width="1.4"/>
+    <text x="${40 + bw * a / max + 6}" y="12" fill="#a9b4c2" font-size="10" class="num">${fmt(a)} ha</text>
+    <text x="0" y="32" fill="#eef3f8" font-size="11">2025</text><rect x="40" y="23" width="${bw * b / max}" height="11" rx="2" fill="var(--water)"/>
+    <text x="${40 + bw * b / max + 6}" y="32" fill="#eef3f8" font-size="10" class="num">${fmt(b)} ha</text>
+    <text x="0" y="50" fill="#ff9a8a" font-size="11" class="num">${fmt(D.ndwiChange)} ha (${fmt(D.ndwiPct, 1)}%) · NDWI &gt; 0.3 mask</text></svg>`;
+}
+
+function accBars(w) {
+  const rows = [["Vegetation F1", D.acc.f1.veg, "--veg"], ["Built-up F1", D.acc.f1.built, "--built"], ["Water F1", D.acc.f1.water, "--water"], ["Water precision", D.acc.waterP, "--water"]];
+  const bw = w - 130; let y = 2, s = "";
+  for (const [n, v, c] of rows) {
+    const warn = n === "Water precision";
+    s += `<text x="0" y="${y + 10}" fill="${warn ? '#ffd27a' : '#eef3f8'}" font-size="11">${n}</text>`;
+    s += `<rect x="110" y="${y + 2}" width="${bw}" height="9" rx="2" fill="rgba(255,255,255,.08)"/>`;
+    s += `<rect x="110" y="${y + 2}" width="${bw * v}" height="9" rx="2" fill="var(${c})" ${warn ? 'opacity=".6"' : ''}/>`;
+    s += `<text x="${w}" y="${y + 10}" fill="${warn ? '#ffd27a' : '#a9b4c2'}" font-size="10" text-anchor="end" class="num">${v.toFixed(3)}</text>`;
+    y += 19;
+  }
+  return `<svg width="${w}" height="${y}">${s}</svg>`;
+}
+
+const yearSeg = `<div class="seg"><span>2018</span><span class="on">2025</span></div>`;
+const layerChips = `<span class="chip"><i style="background:var(--veg)"></i>Vegetation</span><span class="chip"><i style="background:var(--built)"></i>Built-up</span><span class="chip off"><i style="background:var(--water)"></i>Water</span>`;
+const timeline = (extra = "") => `<div class="timeline"><span class="tl-yr">2018</span><div class="tl-track"><div class="tl-dot" style="right:-8px"></div></div><span class="tl-yr">2025</span>
+   <span class="btn primary">▶ Transition <span class="key">T</span></span><span class="btn">⇆ Wipe <span class="key">Y</span></span>${extra}</div>
+   <div class="t-cap" style="padding:0 18px 10px">Two observations only. The transition is a visual blend, not intermediate data.</div>`;
+const caveatChange = `<div class="t-cap caveat">${cells(D.cc.boundary)} of ${cells(D.cc.changed)} changed cells (${fmt(D.cc.boundary / D.cc.changed * 100, 1)}%) are next to a class boundary: probable classifier noise, hatched. 2018 accuracy is unverified. Causes are not attributed.</div>`;
+
+// ---------- A: rail + card
+document.getElementById("A").innerHTML = `
+  <div class="glass" style="left:20px;top:20px;width:64px;padding:12px 12px;display:flex;flex-direction:column;gap:10px">
+    <div class="icon on" title="Year">◷</div><div class="icon" title="Layers">◫</div><div class="icon" title="Change">◭</div>
+    <div class="icon" title="Compare">⇆</div><div class="icon" title="Tour">⚑</div><div class="icon" title="Labels">✎</div>
+    <div style="height:8px"></div><div class="icon" title="About">ⓘ</div></div>
+  <div class="glass" style="left:100px;top:20px;padding:12px 16px">
+    <div class="t-title">BBMP Ward 35 · Hemmigepura</div><div class="t-sub">Bengaluru · Sentinel-2 land cover, 2018 → 2025</div></div>
+  <div class="glass" style="left:100px;top:86px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+    ${yearSeg}<div class="row" style="flex-wrap:wrap;gap:6px;width:250px">${layerChips}</div></div>
+  <div class="glass" style="right:20px;top:20px;width:400px;padding:14px 18px 16px">
+    <div class="row" style="justify-content:space-between"><div class="t-title">Results</div><span class="badge">⚠ 2018 unverified</span></div>
+    <div class="tabs" style="margin:8px 0 12px"><span class="on">Overview</span><span>Change</span><span>Water</span><span>Accuracy</span><span>About</span></div>
+    <div class="t-sub" style="margin-bottom:6px">Classified area · <span style="color:var(--ink)">2018 outlined</span>, 2025 solid</div>
+    ${areaBars(364)}
+    <div class="t-sub" style="margin:12px 0 6px">Change 2018 → 2025</div>
+    ${changeFlows(364)}
+    ${caveatChange}</div>
+  <div class="glass" style="left:50%;transform:translateX(-50%);bottom:20px;width:760px">${timeline(`<span class="btn">Tour ▸ A B C</span>`)}</div>
+  <div class="glass" style="left:20px;bottom:20px;padding:7px 10px" ><span class="t-cap"><span class="key">1</span> <span class="key">2</span> year · <span class="key">X</span> change · <span class="key">N</span> labels · <span class="key">Tab</span> hide HUD · <span class="key">?</span> keys</span></div>`;
+
+// ---------- B: corners
+document.getElementById("B").innerHTML = `
+  <div class="glass" style="left:24px;top:24px;padding:12px 18px">
+    <div class="t-title" style="font-size:17px">UrbanLens</div><div class="t-sub">BBMP Ward 35 · Hemmigepura · 2018 → 2025</div></div>
+  <div class="glass" style="right:24px;top:24px;width:330px;padding:14px 16px">
+    <div class="row" style="justify-content:space-between"><div class="t-title">Classified area</div><span class="t-cap">ⓘ</span></div>
+    <div style="margin-top:8px">${areaBars(298, false)}</div>
+    <div class="t-cap">Classifier areas. 2018 accuracy unverified.</div></div>
+  <div class="glass" style="right:24px;bottom:24px;width:330px;padding:14px 16px">
+    <div class="row" style="justify-content:space-between"><div class="t-title">Change 2018 → 2025</div><div class="seg"><span>Off</span><span class="on">All</span><span>Interior</span></div></div>
+    <div style="margin-top:10px">${changeFlows(298)}</div>${caveatChange}</div>
+  <div class="glass" style="left:24px;bottom:24px;padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+    ${yearSeg}<div class="row" style="gap:6px">${layerChips}</div>
+    <div class="row" style="gap:6px"><span class="btn primary">▶ Transition</span><span class="btn">⇆ Wipe</span><span class="btn">⚑ Tour</span></div></div>
+  <div class="glass" style="left:50%;transform:translateX(-50%);top:24px;padding:6px 14px"><span class="badge">⚠ 2018 unverified · change is boundary-dominated</span></div>`;
+
+// ---------- C: bottom dock
+document.getElementById("C").innerHTML = `
+  <div class="glass" style="left:20px;top:20px;padding:10px 16px"><div class="t-title">BBMP Ward 35 · Hemmigepura</div><div class="t-sub">Sentinel-2 land cover · 2018 → 2025</div></div>
+  <div class="glass" style="right:20px;top:20px;padding:8px 12px"><span class="badge">⚠ 2018 unverified</span></div>
+  <div class="glass" style="left:20px;right:20px;bottom:20px;height:244px;padding:14px 18px;display:grid;grid-template-columns:250px 1fr 1fr 1fr;gap:22px">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${yearSeg}<div class="row" style="flex-wrap:wrap;gap:6px">${layerChips}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><span class="btn primary">▶ Transition</span><span class="btn">⇆ Wipe</span><span class="btn">⚑ Tour</span></div>
+      <div class="t-cap">Two observations only; the transition is a visual blend.</div></div>
+    <div><div class="t-title" style="margin-bottom:8px">Classified area</div>${areaBars(300)}</div>
+    <div><div class="t-title" style="margin-bottom:8px">Change 2018 → 2025</div>${changeFlows(300)}</div>
+    <div><div class="t-title" style="margin-bottom:8px">Surface water · NDWI</div>${ndwiBars(300)}
+      <div class="t-title" style="margin:12px 0 6px">Accuracy 2025 <span class="t-cap">vs WorldCover 2021, cross-year</span></div>${accBars(300)}</div>
+  </div>`;
+</script>
+</body>
+</html>

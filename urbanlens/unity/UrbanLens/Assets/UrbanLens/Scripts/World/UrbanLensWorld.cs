@@ -20,6 +20,8 @@ namespace UrbanLens.World
         [SerializeField] private TextAsset demBytes;
         [SerializeField] private TextAsset buildingBytes;
         [SerializeField] private TextAsset roadBytes;
+        [Tooltip("Phase 5.0b: cells where roads are hidden in 2018 (pipeline/phase5/prepare_road_years.py).")]
+        [SerializeField] private TextAsset roadNewCells;
         [Tooltip("water.bytes (pipeline/phase3/prepare_water.py): per-year water cells with DEM level.")]
         [SerializeField] private TextAsset waterBytes;
         [SerializeField] private Texture2D ground2018;
@@ -104,8 +106,12 @@ namespace UrbanLens.World
             if (roadBytes != null)
             {
                 roadCache ??= RoadNetwork.Load(roadBytes.bytes);
-                foreach (var m in RoadNetwork.Build(roadCache, c => c != RoadNetwork.RailClass, Terrain, 0.15f, 10f, "Roads"))
+                var newCells = roadNewCells != null ? RoadNetwork.LoadNewCells(roadNewCells.bytes) : null;
+                foreach (var m in RoadNetwork.Build(roadCache, c => c != RoadNetwork.RailClass, Terrain, 0.15f, 10f, "Roads", isNewCell: newCells))
                     AddMesh(m.name, m, roadMaterial, false, castShadows: false);
+                if (newCells != null)
+                    Debug.Log($"[UrbanLens] Roads: {RoadNetwork.LastNewM / 1000f:F1} of {RoadNetwork.LastTotalM / 1000f:F1} km hidden in 2018 " +
+                              "(on cells not built-up in 2018 and built-up in 2025; derived from the classification).");
                 foreach (var m in RoadNetwork.Build(roadCache, c => c == RoadNetwork.RailClass, Terrain, 0.35f, 10f, "Rail", shoulder: 1.4f))
                     AddMesh(m.name, m, railMaterial, false, castShadows: false);
             }
@@ -281,6 +287,7 @@ namespace UrbanLens.World
                 if (mask != null) block.SetTexture(GroundMaskId, mask);
                 groundRenderer.SetPropertyBlock(block);
             }
+            Shader.SetGlobalFloat("_UL_Year", is2018 ? 0f : 1f);   // roads (and any shader) outside the year front
             bool front = YearFront.Active;   // year front: both years' renderers on, the shaders pick per side
             foreach (var r in newBuildings) if (r != null) r.enabled = !is2018 || front;
             foreach (var (r, on, tex, mask, wy) in new[] { (water2018, is2018, ground2018, groundMask2018, 0f), (water2025, !is2018, ground2025, groundMask2025, 1f) })

@@ -48,10 +48,40 @@ namespace UrbanLens.Camera
             ApplyTransform();
         }
 
+        // Smooth flight to a view (FlyTo). Any orbit, pan or zoom input cancels it.
+        private bool flying;
+        private float flyT, flySeconds;
+        private float fromYaw, fromPitch, fromDist, toYaw, toPitch, toDist;
+        private Vector3 fromPan, toPan;
+
+        /// <summary>True while a FlyTo is in progress.</summary>
+        public bool Flying => flying;
+
         private void LateUpdate()
         {
             HandleMouse();
+            if (flying)
+            {
+                flyT += Time.unscaledDeltaTime / Mathf.Max(flySeconds, 0.01f);
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(flyT));
+                // Distance eases in log space, so a long zoom feels even; the arc rises over long pans.
+                float lift = 1f + 0.6f * Mathf.Sin(Mathf.PI * k) * Mathf.Clamp01((toPan - fromPan).magnitude / 4000f);
+                yaw = Mathf.LerpAngle(fromYaw, toYaw, k);
+                pitch = Mathf.Lerp(fromPitch, toPitch, k);
+                distance = Mathf.Exp(Mathf.Lerp(Mathf.Log(fromDist), Mathf.Log(toDist), k)) * lift;
+                panOffset = Vector3.Lerp(fromPan, toPan, k);
+                if (flyT >= 1f) flying = false;
+            }
             ApplyTransform();
+        }
+
+        /// <summary>Fly smoothly to a view over the given seconds (the change tour). Pitch limits are ignored.</summary>
+        public void FlyTo(float newYaw, float newPitch, float newDistance, Vector2 pan, float seconds = 2.5f)
+        {
+            fromYaw = yaw; fromPitch = pitch; fromDist = Mathf.Max(distance, 1f); fromPan = panOffset;
+            toYaw = newYaw; toPitch = Mathf.Clamp(newPitch, 1f, 89.9f); toDist = Mathf.Max(newDistance, 1f);
+            toPan = new Vector3(pan.x, 0f, pan.y);
+            flyT = 0f; flySeconds = seconds; flying = true;
         }
 
         private void HandleMouse()
@@ -67,6 +97,10 @@ namespace UrbanLens.Camera
                 dragStartedOverUI = pointerOverUI;
             if (!mouse.rightButton.isPressed && !mouse.middleButton.isPressed)
                 dragStartedOverUI = false;
+
+            bool input = (mouse.rightButton.isPressed || mouse.middleButton.isPressed) && !dragStartedOverUI && delta.sqrMagnitude > 0.01f
+                         || Mathf.Abs(mouse.scroll.ReadValue().y) > 0.01f && !pointerOverUI;
+            if (input) flying = false;
 
             if (mouse.rightButton.isPressed && !dragStartedOverUI)
             {
@@ -130,6 +164,7 @@ namespace UrbanLens.Camera
         /// <summary>Jump to an exact view (used by lookdev shots and the cinematic). Pitch limits are ignored.</summary>
         public void SetView(float newYaw, float newPitch, float newDistance, Vector2 pan)
         {
+            flying = false;
             yaw = newYaw;
             pitch = Mathf.Clamp(newPitch, 1f, 89.9f);
             distance = newDistance;
@@ -141,6 +176,7 @@ namespace UrbanLens.Camera
         /// <summary>Return focus, distance and angles to their starting values.</summary>
         public void ResetCamera()
         {
+            flying = false;
             panOffset = Vector3.zero;
             distance = defaultDistance;
             yaw = defaultYaw;

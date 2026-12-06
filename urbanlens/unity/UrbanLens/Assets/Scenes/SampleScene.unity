@@ -460,6 +460,8 @@ GameObject:
   - component: {fileID: 632778131}
   - component: {fileID: 632778132}
   - component: {fileID: 632778133}
+  - component: {fileID: 632778134}
+  - component: {fileID: 632778135}
   m_Layer: 0
   m_Name: UrbanLensWorld
   m_TagString: Untagged
@@ -482,6 +484,7 @@ MonoBehaviour:
   demBytes: {fileID: 4900000, guid: 7019252817fbbf542887bc45fcf46ec0, type: 3}
   buildingBytes: {fileID: 4900000, guid: 1e3921d0b4be76340a18481860a7d080, type: 3}
   roadBytes: {fileID: 4900000, guid: 80ab717cea18ed4419e0f07769c1e712, type: 3}
+  roadNewCells: {fileID: 4900000, guid: ab835df8dd212dc4c91d2dfee6830c7f, type: 3}
   waterBytes: {fileID: 4900000, guid: 53f5f6770da4c1b41ade3d2ebee7745f, type: 3}
   ground2018: {fileID: 2800000, guid: f83ac66865cae724b885fcd9ce1da350, type: 3}
   ground2025: {fileID: 2800000, guid: 03ce20d80d4a6c3459c477f266a7e778, type: 3}
@@ -666,6 +669,41 @@ MonoBehaviour:
   lift: 2
   fadeNear: 700
   visible: 1
+--- !u!114 &632778134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38dd29a1d3cd7f943b52d9147e682cdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.ChangeTour
+  tourJson: {fileID: 4900000, guid: da9090a01aab57a4292e6d94c558ab9a, type: 3}
+  stopStrength: 0.012
+  stopFocusRange: 0.3
+  flySeconds: 2.5
+--- !u!114 &632778135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 632778126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e109e6697d841674f93bda2479bf502e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.World.DataLens
+  field: {fileID: 632778131}
+  manager: {fileID: 837084989}
+  world: {fileID: 632778127}
+  startOn: 1
+  radiusPerDistance: 0.3
+  minRadius: 30
+  maxRadius: 1800
 --- !u!1 &690539570
 GameObject:
   m_ObjectHideFlags: 0
