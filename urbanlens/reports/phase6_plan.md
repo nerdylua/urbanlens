@@ -33,8 +33,9 @@ right (12.84–12.92 °N, 77.46–77.55 °E); mask fidelity 8/8, wipe check and 
 
 ## Before you leave home (laptop)
 - [ ] `git pull` on the laptop; nothing should be uncommitted.
-- [ ] Copy `unity/UrbanLens/Build/UrbanLens/` to a USB drive (315 MB; the `..._BurstDebugInformation_DoNotShip`
-      folder can be left out). It runs without Unity: double-click `UrbanLens.exe`. Built and smoke-tested 2026-12-06.
+- [ ] The standalone build is in the repo: `release/UrbanLens-Windows-x64.zip` (149 MB, Git LFS; see
+      `release/README.md`). A `git pull` with Git LFS installed fetches it; it is also downloadable from the GitHub
+      file page. As a second copy, put the zip on a USB drive. Unzip and run `UrbanLens/UrbanLens.exe`; no Unity needed.
 - [ ] Copy `reports/showcase/` and `reports/phase5_lookdev/p5_00_hud_review.jpg` to the USB drive (slides fallback).
 - [ ] Laptop charger. The laptop itself runs the Laptop tier (about 30 fps at 1600×900) as a last-resort fallback.
 
@@ -111,8 +112,8 @@ directory for Python minor version link", pass `--python <path to the uv-managed
 ## Fallbacks, in order
 1. **Low frame rate on the College tier:** press `F9` for the Laptop tier (still the full look at lower shadow and
    tree detail), or lower MSAA to 2× in `UrbanLens_College_RP`.
-2. **The editor misbehaves (import, version, licence):** run the standalone build from the USB drive
-   (`UrbanLens.exe`). Same app, same keys, starts on the College tier on the RTX.
+2. **The editor misbehaves (import, version, licence):** run the standalone build (`release/UrbanLens-Windows-x64.zip`, or
+   the USB copy; unzip and start `UrbanLens.exe`). Same app, same keys, starts on the College tier on the RTX.
 3. **No GPU machine at all:** run on the laptop (Laptop tier), or present the stills in `reports/showcase/` and the
    review sheet.
 
