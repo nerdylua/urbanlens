@@ -1021,3 +1021,14 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   bullet, and the check results).
   - The plan named a "dashboard vs HUD" sheet. The dashboard was deleted before it was captured as an image, so
     its record is the frozen text inventory and git history (commit b237b7f and earlier).
+
+## 2026-12-06 – Showcase stills for the report
+
+- Five 1920×1080 stills in `reports/showcase/` (JPG, captions in its README): hero diorama, whole-ward change field,
+  comparison wipe at stop B, street close-up, and the full app with the data lens pinned at stop A.
+- Taken with `AgentScripts/Phase5Showcase.cs` on the College tier. It fixes the Game view at 1920×1080 by reflection, so
+  ScreenCapture includes the HUD at full size, and it changes no data.
+- The app shot is staged directly at stop A rather than with the tour, because the tour caption covers the HUD card.
+  Statistics callouts are off in the overview shots so they don't cover the model.
+- Fix found while shooting: the Slider stretched each handle to its own height plus 14 px, so the knobs drew as tall
+  bars. They are now 14 px round knobs (relief and opacity sliders).

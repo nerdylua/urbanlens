@@ -565,7 +565,7 @@ namespace UrbanLens.UI
             Stretch((RectTransform)area.transform);
             ((RectTransform)area.transform).offsetMin = new Vector2(7, 0); ((RectTransform)area.transform).offsetMax = new Vector2(-7, 0);
             var handle = Glass(area.transform, "Handle", Ink, 7f, 0f, 0f);
-            var hrt = (RectTransform)handle.transform; hrt.sizeDelta = new Vector2(14, 14);
+            var hrt = (RectTransform)handle.transform; hrt.sizeDelta = new Vector2(14, -2);   // the Slider stretches the handle to its height (16): -2 makes a 14 px knob
             hrt.anchorMin = new Vector2(0, 0.5f); hrt.anchorMax = new Vector2(0, 0.5f);
             sl.handleRect = hrt; sl.targetGraphic = handle;
             sl.SetValueWithoutNotify(value);

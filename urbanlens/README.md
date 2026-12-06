@@ -7,6 +7,15 @@ Final-year academic project, RV College of Engineering.
 **Status:** the desktop visualisation runs and its controls have been tested in Unity Play Mode.
 The AR mode is **not implemented** (see [AR status](#ar-status)).
 
+![UrbanLens: the glass HUD with the data lens pinned at tour stop A](reports/showcase/05_app.jpg)
+
+| | |
+|---|---|
+| ![Tabletop diorama](reports/showcase/01_hero.jpg) | ![2018 to 2025 change field](reports/showcase/02_change.jpg) |
+| ![Comparison wipe, 2018 west, 2025 east](reports/showcase/03_wipe.jpg) | ![Street-scale close-up](reports/showcase/04_street.jpg) |
+
+Captions, and which parts are data and which are presentation: [`reports/showcase/README.md`](reports/showcase/README.md).
+
 ---
 
 ## Research objective
