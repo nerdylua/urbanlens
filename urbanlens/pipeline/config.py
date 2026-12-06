@@ -1,5 +1,5 @@
 """
-config.py – Central configuration for the UrbanLens AR pipeline.
+config.py – Central configuration for the UrbanLens pipeline.
 
 All tunable parameters live here. Any change to these values must also be
 recorded in reports/decisions.md with a rationale.

@@ -32,6 +32,17 @@ namespace UrbanLens.Core
             Changed?.Invoke(tier);
         }
 
+        /// In a standalone build (not the editor), start on the College tier on a discrete GPU with at least 6 GB of
+        /// video memory (the presentation machine); otherwise keep the build default (Laptop). F9 still toggles.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void PickForBuild()
+        {
+            if (Application.isEditor) return;
+            bool discrete = SystemInfo.graphicsDeviceVendor.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) < 0;
+            if (discrete && SystemInfo.graphicsMemorySize >= 6000) Set(Tier.College);
+            Debug.Log($"[UrbanLens] GPU {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsMemorySize} MB): {Current} tier");
+        }
+
         public static void Toggle() => Set(Current == Tier.Laptop ? Tier.College : Tier.Laptop);
 
         // ---- Budgets ----

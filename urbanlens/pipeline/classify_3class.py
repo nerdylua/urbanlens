@@ -1,5 +1,5 @@
 """
-classify_3class.py – 3-class Random Forest land-cover classifier for UrbanLens AR.
+classify_3class.py – 3-class Random Forest land-cover classifier for UrbanLens.
 
 Classes:
   1 = Vegetation   (ESA WorldCover: Tree cover, Shrubland, Grassland)

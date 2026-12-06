@@ -114,7 +114,7 @@ def plot_figure(gj: dict, feature: dict, area_km2: float) -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(15, 7))
     fig.suptitle(
-        "Pattanagere — UrbanLens AR  |  APPROXIMATE SQUARE PLACEHOLDER  |  STOPPED FOR DECISION",
+        "Pattanagere — UrbanLens  |  APPROXIMATE SQUARE PLACEHOLDER  |  STOPPED FOR DECISION",
         fontsize=12, fontweight="bold", color="#C0392B"
     )
 

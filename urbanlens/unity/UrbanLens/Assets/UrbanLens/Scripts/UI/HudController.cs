@@ -378,6 +378,9 @@ namespace UrbanLens.UI
             cap.alignment = TextAnchor.MiddleCenter;
         }
 
+        /// Open a card tab (0 Overview, 1 Change, 2 Water, 3 Accuracy, 4 About); used by the showreel.
+        public void ShowTab(int i) => SelectTab(i);
+
         private void SelectTab(int i)
         {
             tab = i;

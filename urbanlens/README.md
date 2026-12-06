@@ -4,8 +4,8 @@
 Pattanagere locality within BBMP Ward 35 (Hemmigepura), Bengaluru, Karnataka, India.
 Final-year academic project, RV College of Engineering.
 
-**Status:** the desktop visualisation runs and its controls have been tested in Unity Play Mode.
-The AR mode is **not implemented** (see [AR status](#ar-status)).
+**Status:** complete. The desktop visualisation runs and its controls have been tested in Unity Play Mode.
+The final run is on the college GPU: [`reports/phase6_plan.md`](reports/phase6_plan.md).
 
 ![UrbanLens: the glass HUD with the data lens pinned at tour stop A](reports/showcase/05_app.jpg)
 
@@ -161,8 +161,8 @@ slider rebuilds the terrain (x1 to x5).
 **Presentation (Phase 3):** the model is shown as a tabletop miniature on an ebonised plinth in a studio, with
 tilt-shift depth of field. The brass apron carries the nameplate, a true-north arrow and a 2 km scale bar.
 Two render tiers: **Laptop** (integrated graphics, 1600×900 at about 32–44 fps) and **College** (strong GPU, 4K;
-MSAA 4×, 8192 shadows, full-resolution SSAO). Press `F9` in Play Mode to switch. What to run on the college GPU:
-`reports/college_session_checklist.md`. Before/after: `reports/phase3_lookdev/p3_00_baseline_vs_p3_final.jpg`.
+MSAA 4×, 8192 shadows, full-resolution SSAO). Press `F9` in Play Mode to switch (a standalone build picks College by itself on a discrete GPU). What to run on the
+college GPU, and the presentation runbook: `reports/phase6_plan.md`. Before/after: `reports/phase3_lookdev/p3_00_baseline_vs_p3_final.jpg`.
 
 **Data overlays (Phase 4):** the classification layers are drawn as a hologram sheet over the model, one cell per
 10 m pixel.
@@ -189,6 +189,10 @@ the pipeline configuration. Google Earth Engine authentication is required for t
 
 ## Demonstration
 
+Press `P` in Play Mode for the **showreel**: a 75 s automatic camera run through the project (model, year transition,
+change field, wipe, street scale) that ends on the full HUD at change-tour stop A. `P` or `Esc` stops it. The full
+presentation script is in `reports/phase6_plan.md`.
+
 1. Open `SampleScene` and press Play. The glass HUD appears (rail left, card right) and the study area is centred.
 2. Confirm the title reads "BBMP Ward 35 (Hemmigepura)" and the grid and bounding box are shown.
 3. Click **2018**, then **2025**. The layers change and the year status line on the Overview tab updates.
@@ -196,17 +200,6 @@ the pipeline configuration. Google Earth Engine authentication is required for t
 5. Click **All classes** again. The previous layer visibility returns.
 6. Drag with the right mouse button to orbit, the middle button to pan, and scroll to zoom. Press **Reset view**.
 7. Go through the card tabs. Check the statistics, the (i) source notes and the accuracy caveats.
-
-## AR status
-
-**Not implemented.** The project does not yet include AR Foundation or the ARCore XR plugin
-(`Packages/manifest.json` contains neither). Implementing AR requires:
-
-- Adding AR Foundation and the ARCore XR plugin with versions compatible with Unity 6000.3.29f1.
-- Configuring the Android build target and XR plug-in management.
-- A separate AR scene with an XR origin, an AR session and plane detection.
-- Testing on a physical ARCore-supported Android device. Plane detection, placement and performance
-  cannot be verified without one.
 
 ## Git
 
@@ -220,6 +213,5 @@ git rm -r --cached urbanlens/unity/UrbanLens/Library urbanlens/unity/UrbanLens/T
 
 ## Future work
 
-- AR mode with plane detection and study-area placement on Android.
 - Independent ground-truth validation for 2018 and 2025.
 - Continuous index visualisation, if continuous NDVI, NDBI and NDWI rasters are produced.

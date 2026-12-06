@@ -12,8 +12,7 @@ data and never as part of the physical model. The year switch becomes an animate
 
 Phases after this one (from the 2026-12-04 brief):
 - Phase 5: glass HUD redesign (animated stats and charts).
-- Phase 6: cinematic on the college GPU.
-- Phase 7: AR on Android.
+- Phase 6: final run on the college GPU (`reports/phase6_plan.md`).
 
 ## Ground rules
 

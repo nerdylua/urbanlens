@@ -238,7 +238,7 @@ def generate_ndvi_histogram(valid_2018, valid_2025):
 
 def main():
     print("=" * 65)
-    print("  URBANLENS AR – SATELLITE PIPELINE (PHASE 1 STEP 2)")
+    print("  URBANLENS – SATELLITE PIPELINE (PHASE 1 STEP 2)")
     print(f"  Study Area: {config.STUDY_AREA_NAME}")
     print(f"  Collection: {config.S2_COLLECTION}")
     print(f"  Cloud Filter: CLOUDY_PIXEL_PERCENTAGE < {config.CLOUDY_PIXEL_PERCENTAGE_MAX}")

@@ -11,8 +11,7 @@ charts that show the results at a glance. The full text (methodology, accuracy, 
 not in the way.
 
 Phases after this one:
-- Phase 6: cinematic on the college GPU.
-- Phase 7: AR on Android.
+- Phase 6: final run on the college GPU (`reports/phase6_plan.md`).
 
 ## Ground rules
 
@@ -35,9 +34,8 @@ Phases after this one:
 - **Performance:**
   - Laptop tier: the HUD (blur included) costs ≤ 2 ms and stays ≥ 30 fps at S1/S2.
   - College tier: may use a higher-quality blur.
-  - `Tab` hides the HUD for clean screenshots and the Phase 6 cinematic.
-- **Scales:** readable at 1600 × 900, 1920 × 1080 and 3840 × 2160. Layout uses safe-area anchors, so Phase 7 (AR,
-  phone portrait and landscape) can reuse the components.
+  - `Tab` hides the HUD for clean screenshots.
+- **Scales:** readable at 1600 × 900, 1920 × 1080 and 3840 × 2160. Layout uses anchored panels that scale with the screen.
 - **Reuse before build:**
   - uGUI and TextMeshPro, which ship with Unity 6.
   - OFL fonts: IBM Plex Sans Medium and Cinzel are already in the repo. The other Plex weights and IBM Plex Mono
@@ -87,7 +85,7 @@ Two or three directions, mocked over a real S1 screenshot:
   (Overview, Change, Water, Accuracy, About), and a bottom timeline 2018 ⟷ 2025.
 - **B. Corners:** small floating glass widgets in the corners, with no rail. The most cinematic look, but more
   clicks.
-- **C. Bottom dock:** one wide dock along the bottom, like a map app. Good for 16:9 and AR landscape.
+- **C. Bottom dock:** one wide dock along the bottom, like a map app. Good for 16:9.
 
 You pick a direction. Fine details (corner radius, blur strength, accent colour) are tuned in 5.2.
 

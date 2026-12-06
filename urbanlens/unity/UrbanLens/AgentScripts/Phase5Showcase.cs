@@ -66,6 +66,38 @@ public static class Phase5Showcase
     }
 }
 
+/// Phase 6 check: start the showreel and capture frames at fixed times (Screenshots/showcase/reel_<t>.png).
+public static class ShowreelFrames
+{
+    public static string Run()
+    {
+        var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "showcase"));
+        Directory.CreateDirectory(dir);
+        File.Delete(Path.Combine(dir, "done_reel.txt"));
+        new GameObject("ReelFrames") { hideFlags = HideFlags.DontSave }.AddComponent<ReelFramesRunner>().Dir = dir;
+        return "started";
+    }
+}
+
+public class ReelFramesRunner : MonoBehaviour
+{
+    public string Dir;
+    IEnumerator Start()
+    {
+        FindFirstObjectByType<UrbanLens.World.Showreel>().Play();
+        float t0 = Time.unscaledTime;
+        foreach (var at in new[] { 4f, 10f, 16f, 20f, 23f, 29f, 36f, 42f, 46f, 52f, 59f, 66f, 74f })
+        {
+            while (Time.unscaledTime - t0 < at) yield return null;
+            ScreenCapture.CaptureScreenshot(Path.Combine(Dir, $"reel_{at:00}.png"));
+            yield return null;
+        }
+        while (UrbanLens.World.Showreel.Playing) yield return null;
+        File.WriteAllText(Path.Combine(Dir, "done_reel.txt"), $"ended at {Time.unscaledTime - t0:F1} s");
+        Destroy(gameObject);
+    }
+}
+
 public class ShowcaseRunner : MonoBehaviour
 {
     public string Dir, Name;

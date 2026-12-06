@@ -1,4 +1,4 @@
-# UrbanLens AR – Design & Method Decision Log
+# UrbanLens – Design & Method Decision Log
 
 Every decision that affects methodology, data sources, boundaries, or parameters is recorded here.
 Format: `## YYYY-MM-DD – <topic>` with rationale, alternatives considered, and risk notes.
@@ -531,7 +531,7 @@ views do not clip into hills. Display only.
 
 **Rationale:** Landsat is the standard, operationally calibrated thermal IR source at 30 m. Collection 2 applies updated radiometric calibration and provides a consistent scale factor (0.00341802) and offset (149.0 K). Landsat 9 (launched 2021) is cross-calibrated with Landsat 8 so the two are directly comparable.
 
-**What LST represents:** Satellite-derived **land surface temperature (LST)**, not air temperature. It reflects emitted thermal radiation from the surface and is higher than ambient air temperature on sunny days. This distinction will be stated explicitly in the AR info panel.
+**What LST represents:** Satellite-derived **land surface temperature (LST)**, not air temperature. It reflects emitted thermal radiation from the surface and is higher than ambient air temperature on sunny days. This distinction will be stated explicitly in the info panel.
 
 ---
 
@@ -1032,3 +1032,33 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   Statistics callouts are off in the overview shots so they don't cover the model.
 - Fix found while shooting: the Slider stretched each handle to its own height plus 14 px, so the knobs drew as tall
   bars. They are now 14 px round knobs (relief and opacity sliders).
+
+## 2026-12-06 – Scope: AR dropped; Phase 6 is the final run on the college GPU
+
+- **AR on Android is out of scope** (user decision). It was removed from the README, the plans and the results
+  summary, and the project is called UrbanLens (not "UrbanLens AR") in docs and pipeline titles.
+- **Phase 6** (`reports/phase6_plan.md`) is now the final stretch: the college GPU session and the presentation
+  runbook. It absorbs `college_session_checklist.md` (removed) and the Phase 5 leftover (HUD cost at 4K).
+- **Showreel** (`Scripts/World/Showreel.cs`, key `P`): a 75 s automatic run made only of existing controls:
+  1. hero arc;
+  2. year transition at the ward centre;
+  3. whole-ward change field;
+  4. wipe sweep at stop B;
+  5. street close-up;
+  6. finale on the full HUD at stop A.
+  It adds no data or captions of its own. Frame check on the laptop (`ShowreelFrames.Run`): it ran 74.6 s, every
+  segment showed as intended, and there were no console errors.
+- **Standalone build** (`AgentScripts/Phase6Build.cs`, output `unity/UrbanLens/Build/UrbanLens/`, git-ignored) as a
+  presentation fallback.
+  - The first build failed: `UniversalRenderPipelineGlobalSettings` had `m_AssetVersion: 11`, written by the newer
+    Unity the project was created in before the downgrade to 6000.3.29f1. URP 17.3's last version is 10, so the
+    build validator rejected it, while the editor loaded it without complaint.
+  - Setting it to 10 changes no settings: URP's migrations only run for lower versions.
+  - A build also switches Unity Connect on in `UnityConnectSettings`; that change was reverted.
+- **Build result:** succeeded (0 errors, 313 MB, 13.4 min on the laptop). A 45 s windowed smoke run of the build:
+  - the world built in 1.3 s, with the same terrain and road figures as the editor;
+  - no errors or exceptions in the player log;
+  - the tier logic picked Laptop on the Iris Xe.
+  The Iris Xe reports 8,034 MB of shared memory, so the Intel check is what keeps it off the College tier.
+- **Tier in builds:** standalone builds default to the Laptop quality level. `QualityTier.PickForBuild` now selects
+  College in a build (not in the editor) on a discrete GPU with at least 6 GB of video memory. F9 still toggles.

@@ -1,4 +1,4 @@
-# UrbanLens AR — Final Results Summary
+# UrbanLens — Final Results Summary
 ### Study: Multi-Temporal Remote Sensing Analysis of BBMP Ward 35 (Hemmigepura), Bengaluru (2018–2025)
 
 ---

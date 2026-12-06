@@ -133,7 +133,7 @@ def create_spatial_blocks(H, W, block_size=50):
 
 def train_and_evaluate():
     print("=" * 65)
-    print("  URBANLENS AR – LAND COVER CLASSIFICATION (PHASE 2)")
+    print("  URBANLENS – LAND COVER CLASSIFICATION (PHASE 2)")
     print("=" * 65)
 
     geom_utm = load_ward_geometry()
@@ -342,7 +342,7 @@ def generate_figures(pred_2018, pred_2025, block_grid, train_blocks, test_blocks
     ax4.set_ylabel("True Class (ESA WorldCover 2021)", fontsize=11, fontweight="bold")
 
     fig.suptitle(
-        "UrbanLens AR – Land-Cover Classification (Phase 2)\n"
+        "UrbanLens – Land-Cover Classification (Phase 2)\n"
         "Study Area: BBMP Ward 35 (Hemmigepura) | Random Forest on Sentinel-2 SR Stack (10m, EPSG:32643)",
         fontsize=14, fontweight="bold"
     )
