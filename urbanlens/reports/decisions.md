@@ -879,3 +879,45 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   thick white band. Interior change cells pulse gently (`_Pulse` 0.2, a slow sine on the fill).
 - **Mask fidelity after the change:** 8/8 at IoU 1.00000 (`p5_lens`; classes, change 64,676 lit, interior 7,174).
 - **Sheets:** `reports/phase5_lookdev/p5_lens_first.jpg` (start view, stop A, S2).
+
+## 2026-12-06 – Phase 5.2–5.3: glass HUD, layout A (first build)
+
+- **Blur:** `Rendering/HudBlurFeature` (renderer feature on both tiers, Render Graph) runs a dual Kawase blur of the
+  final frame (after post-processing and the annotation overlay) into the global `_UL_HudBlur`.
+  - Laptop: 4 levels, output at quarter resolution. College: 5 levels, output at half resolution.
+  - It runs only for the main camera and only while the HUD is visible (`HudBlurFeature.Wanted`), so `Tab` and
+    lookdev runs skip it. If the frame goes straight to the back buffer, it logs once and the panels fall back to a
+    plain tint.
+- **`UrbanLens/GlassPanel`** (uGUI shader) with `UI/GlassGraphic`: rounded corners from a signed distance, tint over
+  the blurred frame, top sheen, 1 px rim, frost grain. Pills and swatches use the same shader without the blur.
+- **`UI/HudController`** (on the manager, next to the dashboard): left rail (year, data lens, change, classes, style,
+  labels, reset, relief), right card with tabs (Overview, Change, Water, Accuracy, About) and a bottom timeline
+  (2018 and 2025 as the only two points, a marker that follows the transition front, Transition and Wipe buttons,
+  the "no intermediate data" caption). Change tab has the tour buttons. A key strip lists all keys.
+  - Every text and number comes from the dashboard's own builders, now shared as static methods
+    (`BuildAreaStats`, `BuildWaterStats`, `BuildAccuracy`, `Methodology`, `Limitations`, `TerrainNote`), so the
+    wording is identical. The change caveat and "2025 validated against 2021 labels; 2018 unverified" sit on their
+    tabs, in caveat style.
+  - The old dashboard is hidden and stays as a fallback on `F10` until the 5.7 provenance check passes. `Tab` hides
+    the HUD.
+  - Text: legacy uGUI Text in IBM Plex Sans Medium (OFL; the font file now ships in `Assets/UrbanLens/Fonts/` with
+    `OFL_IBMPlex.txt`, CREDITS updated). Other weights and Plex Mono are not added yet.
+- **Fixes found while testing:**
+  - The lookdev runner re-enabled every canvas after a run, which would bring back the hidden dashboard; it now
+    restores only the canvases it turned off.
+  - A hidden lens (during lookdev) sent "no lens", so lookdev shots showed the full change field. A hidden lens now
+    lights nothing and the sheet is switched off. `Phase4Holo.Show` turns the lens off, so the Phase 4 renders still
+    get the full field.
+- **Checks:**
+  - HUD cost, interleaved on/off in the Game view (Laptop tier): S1 −0.9 ms, S2 +0.8 ms, within noise; the budget is
+    2 ms.
+  - Mask fidelity 8/8 IoU 1.00000 (`p5_hud`).
+  - Lookdev S1–S6 (HUD hidden) 26–27 / 29 / 30–33 / 23–24 / 21–27 / 23–26 fps, lower than the Phase 3.9 runs
+    (35/36/44/32/39/34). The new Phase 5 parts are idle during these shots and switching the hologram sheet off made
+    no difference, so this is probably thermal drift (seen before, about 6 fps); to re-measure on a cool machine.
+- **Sheets:** `reports/phase5_lookdev/p5_hud_v2.jpg` (overview), `p5_hud_tabs.jpg` (Change and About tabs).
+- **Fonts (same day, user approved the download):** IBM Plex Sans Regular and SemiBold and IBM Plex Mono Regular and
+  Medium, from IBM's official repository (`packages/plex-sans`, `packages/plex-mono`, raw TTF), with the official
+  OFL 1.1 licence replacing the copy made earlier. The HUD now uses SemiBold for titles (instead of faux bold),
+  Regular for body text, Medium for buttons, and Mono for the area and NDWI statistics blocks. Plex Mono Medium is
+  there for the chart numbers (5.4).

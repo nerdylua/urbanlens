@@ -64,6 +64,9 @@ public static class Phase4Holo
     /// Play Mode: show layers (all = combined, or one class) for a year in a style.
     public static string Show(string what, int year, int style)
     {
+        // Phase 5: the data lens limits the hologram to a circle; the Phase 4 renders need the full field.
+        var lens = Object.FindFirstObjectByType<DataLens>();
+        if (lens != null && lens.On) lens.SetOn(false);
         var m = Object.FindFirstObjectByType<StudyAreaManager>();
         var hf = Object.FindFirstObjectByType<HologramField>();
         m.SetYear(year == 2018 ? OverlayLayerController.Year.Y2018 : OverlayLayerController.Year.Y2025);

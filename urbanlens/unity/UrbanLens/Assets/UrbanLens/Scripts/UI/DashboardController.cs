@@ -206,15 +206,15 @@ namespace UrbanLens.UI
                 13, FontStyle.Normal, DimText);
 
             AddSectionTitle("Area statistics (hectares, classifier)");
-            AddText(BuildAreaStats(), 14);
+            AddText(BuildAreaStats(study.Stats), 14);
 
             AddSectionTitle("Surface water (NDWI mask, canonical change measure)");
-            AddText(BuildWaterStats(), 14);
+            AddText(BuildWaterStats(study.Stats), 14);
             AddText("Classifier water and NDWI water are different measurements and are reported separately. Change is reported from the NDWI mask.",
                 13, FontStyle.Normal, DimText);
 
             AddSectionTitle("Accuracy and validation");
-            AddText(BuildAccuracy(), 14);
+            AddText(BuildAccuracy(study.Stats), 14);
 
             AddSectionTitle("Methodology");
             AddText(Methodology, 14);
@@ -245,10 +245,10 @@ namespace UrbanLens.UI
             return (System.Collections.Generic.Dictionary<string, object>)UrbanLens.Data.MiniJson.Parse(changeCounts.text);
         }
 
-        private static string Px(System.Collections.Generic.Dictionary<string, object> d, string k) =>
+        public static string Px(System.Collections.Generic.Dictionary<string, object> d, string k) =>
             d.TryGetValue(k, out var v) ? Convert.ToInt64(v).ToString("N0", CultureInfo.InvariantCulture) : "n/a";
 
-        private static string Pct(System.Collections.Generic.Dictionary<string, object> d, string num, string den) =>
+        public static string Pct(System.Collections.Generic.Dictionary<string, object> d, string num, string den) =>
             d.TryGetValue(num, out var a) && d.TryGetValue(den, out var b) && Convert.ToDouble(b) > 0
                 ? (Convert.ToDouble(a) / Convert.ToDouble(b) * 100.0).ToString("F1", CultureInfo.InvariantCulture) + "%" : "n/a";
 
@@ -265,9 +265,8 @@ namespace UrbanLens.UI
 
         // ------------------------------------------------------------------ text content
 
-        private string BuildAreaStats()
+        public static string BuildAreaStats(UrbanLens.Data.UrbanLensStats s)
         {
-            var s = study.Stats;
             var sb = new StringBuilder();
             long total18 = 0, total25 = 0;
             foreach (LandCoverClass c in Enum.GetValues(typeof(LandCoverClass)))
@@ -286,18 +285,16 @@ namespace UrbanLens.UI
             return sb.ToString();
         }
 
-        private string BuildWaterStats()
+        public static string BuildWaterStats(UrbanLens.Data.UrbanLensStats s)
         {
-            var s = study.Stats;
             double w18 = s.NdwiWaterHa(2018), w25 = s.NdwiWaterHa(2025);
             return "NDWI > " + Fmt(s.NdwiThreshold, "F1") + " mask: 2018 " + Fmt(w18, "F2") + " ha, 2025 " +
                    Fmt(w25, "F2") + " ha.\nNet change " + Signed(s.NdwiNetChangeHa, "F2") + " ha (" +
                    Signed(s.NdwiChangePct, "F1") + "%).";
         }
 
-        private string BuildAccuracy()
+        public static string BuildAccuracy(UrbanLens.Data.UrbanLensStats s)
         {
-            var s = study.Stats;
             return "2025 vs ESA WorldCover 2021: cross-year validation, not independent accuracy.\n" +
                    "Overall accuracy " + Fmt(s.Accuracy2025Overall * 100, "F2") + "%, macro F1 " +
                    Fmt(s.Accuracy2025MacroF1, "F3") + ".\n" +
@@ -311,14 +308,14 @@ namespace UrbanLens.UI
                    "% (macro F1 " + Fmt(s.Accuracy2018MacroF1, "F3") + "). Proxy agreement is not accuracy.";
         }
 
-        private const string Methodology =
+        public const string Methodology =
             "Source: Copernicus Sentinel-2 L2A surface reflectance. Dry-season composites per year, cloud-masked.\n" +
             "Indices: NDVI, NDBI and NDWI. Classification: supervised classifier on spectral bands and indices, " +
             "exported as per-class masks for 2018 and 2025.\n" +
             "Reference labels: ESA WorldCover 2021, mapped to Vegetation, Built-up and Water. " +
             "Exact model parameters and sampling are documented in the processing pipeline, not repeated here.";
 
-        private const string Limitations =
+        public const string Limitations =
             "- 2025 accuracy is cross-year validation against 2021 labels, not independent accuracy.\n" +
             "- 2018 accuracy is unverified. The 58.1% figure is agreement with a Dynamic World proxy, not ground-truth accuracy.\n" +
             "- 88.9% of changed pixels lie at or next to a class boundary. Vegetation to built-up totals are boundary-dominated and are not interpreted as verified expansion.\n" +
@@ -331,7 +328,9 @@ namespace UrbanLens.UI
             "shrubs, wind, water ripples, the cut-section geology and the studio setting. Colour comes only from Sentinel-2; " +
             "tree, shrub and water placement follow this project's NDVI and classification. The scale bar and north arrow are true.";
 
-        private string BuildTerrainNote()
+        private string BuildTerrainNote() => TerrainNote(world);
+
+        public static string TerrainNote(UrbanLens.World.UrbanLensWorld world)
         {
             if (world == null || world.Terrain == null)
                 return "Terrain exaggeration is unavailable: the DEM terrain is not loaded.";
@@ -529,7 +528,7 @@ namespace UrbanLens.UI
             rt.offsetMax = Vector2.zero;
         }
 
-        private static string ClassName(LandCoverClass c)
+        public static string ClassName(LandCoverClass c)
         {
             switch (c)
             {
@@ -539,10 +538,10 @@ namespace UrbanLens.UI
             }
         }
 
-        private static string Fmt(double v, string format) =>
+        public static string Fmt(double v, string format) =>
             v.ToString(format, CultureInfo.InvariantCulture);
 
-        private static string Signed(double v, string format) =>
+        public static string Signed(double v, string format) =>
             (v >= 0 ? "+" : "") + v.ToString(format, CultureInfo.InvariantCulture);
     }
 }

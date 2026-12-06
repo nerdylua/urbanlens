@@ -1072,6 +1072,7 @@ GameObject:
   - component: {fileID: 837084989}
   - component: {fileID: 837084988}
   - component: {fileID: 837084991}
+  - component: {fileID: 837084992}
   m_Layer: 0
   m_Name: UrbanLensManager
   m_TagString: Untagged
@@ -1144,6 +1145,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 423a93e09c466ea4597fd91cfaa7980f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Core.QualityTierHotkey
+--- !u!114 &837084992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837084987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba4dbb0682a64e841be89807d2c43687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.UI.HudController
+  study: {fileID: 837084989}
+  changeCounts: {fileID: 4900000, guid: 971d07b46e8367442837090d280f5755, type: 3}
+  glassMaterial: {fileID: 2100000, guid: c7f28e44d92ae8d489e5360aca8574cc, type: 2}
+  font: {fileID: 12800000, guid: cd3c7f67d8804184085ac72c5a8fa451, type: 3}
+  fontRegular: {fileID: 12800000, guid: 5aa2fd3a8536b6a4b86b05fce5ffdeb4, type: 3}
+  fontSemiBold: {fileID: 12800000, guid: c25d61d5576de6e40b002f94838ef405, type: 3}
+  fontMono: {fileID: 12800000, guid: 22146fca7f10a0740948e11915633328, type: 3}
 --- !u!1 &1007402377
 GameObject:
   m_ObjectHideFlags: 0

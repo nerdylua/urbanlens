@@ -28,7 +28,8 @@ MonoBehaviour:
   - {fileID: 7833122117494664109}
   - {fileID: 1638789998962748182}
   - {fileID: 8665956494036985388}
-  m_RendererFeatureMap: ad6b866f10d7b46c162ba345d226be162c66106284a94378
+  - {fileID: 8613988867302249374}
+  m_RendererFeatureMap: ad6b866f10d7b46c162ba345d226be162c66106284a943789e53b8663c098b77
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
@@ -103,6 +104,22 @@ MonoBehaviour:
     BlurQuality: 0
     Falloff: 5000
     SampleCount: -1
+--- !u!114 &8613988867302249374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 738580328dd47fd49ad61633775f7380, type: 3}
+  m_Name: HudBlur
+  m_EditorClassIdentifier: Assembly-CSharp::UrbanLens.Rendering.HudBlurFeature
+  m_Active: 1
+  material: {fileID: 2100000, guid: 8feb8086c4cad554cac96eb2d4c94538, type: 2}
+  levels: 4
+  outputLevel: 2
 --- !u!114 &8665956494036985388
 MonoBehaviour:
   m_ObjectHideFlags: 0

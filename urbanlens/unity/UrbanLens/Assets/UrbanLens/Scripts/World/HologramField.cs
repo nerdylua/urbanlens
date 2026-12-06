@@ -50,7 +50,7 @@ namespace UrbanLens.World
         public void SetLens(Vector4 l)
         {
             if (l == lens) return;
-            bool onChanged = (l.w > 0.5f) != (lens.w > 0.5f);
+            bool onChanged = (l.w > 0.5f) != (lens.w > 0.5f) || (l.z < 0f) != (lens.z < 0f);
             lens = l;
             if (holo == null) return;
             if (onChanged) { Apply(); return; }
@@ -159,7 +159,8 @@ namespace UrbanLens.World
             block.SetVector(ChangeVisId, new Vector4(1, 1, 1, cv == StudyAreaManager.ChangeView.InteriorOnly ? 0 : 1));
             block.SetVector(LensId, lens);
             holo.SetPropertyBlock(block);
-            holo.enabled = changeOn || vis.x + vis.y + vis.z > 0 || lens.w > 0.5f;   // an empty lens still shows its ring
+            bool lensOn = lens.w > 0.5f, lensHidden = lensOn && lens.z < 0f;   // hidden lens (lookdev): nothing to draw
+            holo.enabled = !lensHidden && (changeOn || vis.x + vis.y + vis.z > 0 || lensOn);   // an empty lens still shows its ring
         }
     }
 }

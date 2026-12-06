@@ -103,9 +103,11 @@ namespace UrbanLens.World
         private void Push()
         {
             if (field == null) return;
-            // Lookdev shots are deterministic: an unpinned lens (cursor-driven) is hidden while they render.
-            bool show = On && (Pinned || !Dev.LookdevRunner.Running);
-            field.SetLens(show ? new Vector4(Center.x, Center.y, Radius, 1f) : Vector4.zero);
+            // Lookdev shots are deterministic: an unpinned (cursor-driven) lens shows no data while they render,
+            // so the shots stay photoreal. A lens with a hugely negative radius lights nothing and has no ring.
+            if (!On) { field.SetLens(Vector4.zero); return; }
+            bool show = Pinned || !Dev.LookdevRunner.Running;
+            field.SetLens(show ? new Vector4(Center.x, Center.y, Radius, 1f) : new Vector4(0f, 0f, -1e5f, 1f));
         }
 
         /// <summary>Where the cursor ray meets the terrain surface (march, then bisect).</summary>

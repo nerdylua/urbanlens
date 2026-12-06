@@ -102,5 +102,11 @@ buildings. Source: the runtime log of `RoadNetwork` (`LastNewM`, `LastTotalM`).
 ## Not in the dashboard, but on screen (keep)
 - Year-front caption while the transition or wipe is active (OnGUI in `YearFront`).
 - In-world callouts: class areas (from `stats.json` at runtime) and the Vaderahalli lake (`annotations.json`).
-- Tier toggle F9 (no on-screen hint today; add to the key strip).
+- Tier toggle F9 (in the HUD key strip since 5.3).
 - Change tour (5.0b): F1–F3 stops, Esc leaves; caption with each stop's counts from `tour_stops.json`.
+- Data lens (5.0c): L, - and =, click to pin.
+
+## Where each item lives in the HUD (5.3 first build)
+- Rail: year, data lens, change view, class chips (V B W C), style (H), labels (N), reset (R), relief slider.
+- Card: Overview (header, grid line, area statistics, legend, year status), Change (change legend, boundary caveat, change status, tour), Water (NDWI), Accuracy, About (methodology, limitations, terrain note, camera help).
+- Timeline: 2018 and 2025, transition (T), wipe (Y), no-intermediate-data caption. Key strip: every key, including F9 (quality tier) and F10 (old dashboard).
