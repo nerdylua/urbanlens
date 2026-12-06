@@ -37,6 +37,18 @@ slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures w
 10. Interactive check at 4K: press `T` (transition), `Y` (wipe, then drag), `X` (change view) and `N` (annotations), and note any stutter.
 11. Copy `Screenshots/lookdev/p3_college_4k/`, `p4_college_4k*/` and the cinematic back to the laptop. Screenshots are not in git.
 
+## Results so far (RTX 4080 Laptop GPU, 2026-12-06; details in `decisions.md`)
+- 4K College tier: S1–S3 at 80–114 fps (target ≥ 30 met), S4 48–53 fps. All three integrity checks pass.
+- **Before a session on a gaming laptop:** set the vendor power profile to Turbo/Performance with the charger in.
+  The machine powered off twice on the Silent profile during 4K shoots.
+- Unity opens an Untitled scene on a fresh clone: open `Assets/Scenes/SampleScene.unity` first.
+- If `uv run` fails with "Missing expected target directory for Python minor version link", pass
+  `--python <path to the uv-managed python.exe>`.
+- The white glow spots were a College-tier MSAA bug in the ward fence, fixed 2026-12-06.
+- **Re-measure College 4K:** before 2026-12-06, captures ran without the College tier's 4× MSAA, so the 4K numbers
+  above are optimistic. `stats.json` now records `"msaa": 4`.
+- Still to do: the interactive demo walkthrough on the College tier.
+
 ## Not needed on the college GPU
 - Data pipeline and Blender steps: all outputs are already committed to the Unity project.
 - The Laptop tier meets its targets on the laptop (S1/S2 ≥ 30 fps, S3 ≥ 24 fps; measured 35/36/44/32/39/34 for S1–S6).

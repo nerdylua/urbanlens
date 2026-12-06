@@ -43,6 +43,7 @@ namespace UrbanLens.Dev
         public static string Begin(string tag, int width = 1600, int height = 900, string only = null)
         {
             if (!Application.isPlaying) return "error: enter Play Mode first";
+            if (width <= 0 || height <= 0) return $"error: invalid size {width}x{height}";
             if (Running) return "error: already running (Lookdev.Reset clears a stuck run)";
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
             var cam = UnityEngine.Camera.main;
@@ -85,9 +86,14 @@ namespace UrbanLens.Dev
             bool ok = false;
             try
             {
+            // Use the tier's MSAA: with a target texture URP takes the sample count from the texture, so an
+            // antiAliasing = 1 texture silently measured the College tier without its 4x MSAA (before 2026-12-06).
+            int msaa = cam.allowMSAA && UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is
+                UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp ? Mathf.Max(1, urp.msaaSampleCount) : 1;
             var json = new StringBuilder("{\n  \"tag\": \"" + shotTag + "\",\n  \"quality\": \"" +
-                QualitySettings.names[QualitySettings.GetQualityLevel()] + "\",\n  \"resolution\": \"" + width + "x" + height + "\",\n  \"shots\": [\n");
-            rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+                QualitySettings.names[QualitySettings.GetQualityLevel()] + "\",\n  \"resolution\": \"" + width + "x" + height +
+                "\",\n  \"msaa\": " + msaa + ",\n  \"shots\": [\n");
+            rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = msaa };
             var list = new System.Collections.Generic.List<Shot>();
             foreach (var sh in Shots)
                 if (string.IsNullOrEmpty(only) || System.Array.IndexOf(only.Split(','), sh.Id) >= 0) list.Add(sh);
@@ -97,11 +103,15 @@ namespace UrbanLens.Dev
             {
                 var s = list[i];
                 orbit.SetView(s.Yaw, s.Pitch, s.Distance, s.Pan);
-                for (int f = 0; f < 20; f++) yield return null;               // let LOD buckets / streaming settle
+                // Let LOD buckets / streaming settle. The first shot also absorbs shader and pipeline-state
+                // compilation after entering Play Mode (a one-off 8.8 fps reading in the RTX session).
+                int settle = i == 0 ? 90 : 20;
+                for (int f = 0; f < settle; f++) yield return null;
 
                 cam.targetTexture = rt;
                 float t = 0f; int frames = 30;
-                for (int f = 0; f < frames; f++) { yield return null; t += Time.unscaledDeltaTime; }
+                var dts = new float[frames];
+                for (int f = 0; f < frames; f++) { yield return null; dts[f] = Time.unscaledDeltaTime; t += dts[f]; }
                 yield return new WaitForEndOfFrame();
 
                 var prev = RenderTexture.active; RenderTexture.active = rt;
@@ -112,6 +122,9 @@ namespace UrbanLens.Dev
                 Destroy(tex);
 
                 float fps = frames / Mathf.Max(t, 1e-4f);
+                // Median and worst frame: a single hitch shows up as a hitch instead of dragging the mean.
+                System.Array.Sort(dts);
+                float fpsMedian = 1f / Mathf.Max(dts[frames / 2], 1e-4f), worstMs = dts[frames - 1] * 1000f;
                 // Screen position (pixels, origin top-left) of the diorama's grid corners NW, NE, SE, SW on the terrain.
                 var corners = new StringBuilder();
                 float hx = UrbanLens.World.GeoGrid.WidthM * 0.5f, hz = UrbanLens.World.GeoGrid.HeightM * 0.5f;
@@ -124,7 +137,7 @@ namespace UrbanLens.Dev
                     corners.Append((k > 0 ? ", " : "") + "[" + sp.x.ToString("F1", inv) + ", " + (height - sp.y).ToString("F1", inv) + "]");
                 }
                 cam.targetTexture = null;
-                json.Append($"    {{\"id\": \"{s.Id}\", \"label\": \"{s.Label}\", \"fps\": {fps.ToString("F1", inv)}, \"corners\": [{corners}]}}{(i < list.Count - 1 ? "," : "")}\n");
+                json.Append($"    {{\"id\": \"{s.Id}\", \"label\": \"{s.Label}\", \"fps\": {fps.ToString("F1", inv)}, \"fps_median\": {fpsMedian.ToString("F1", inv)}, \"worst_ms\": {worstMs.ToString("F1", inv)}, \"corners\": [{corners}]}}{(i < list.Count - 1 ? "," : "")}\n");
             }
             json.Append("  ]\n}\n");
             File.WriteAllText(Path.Combine(dir, "stats.json"), json.ToString());

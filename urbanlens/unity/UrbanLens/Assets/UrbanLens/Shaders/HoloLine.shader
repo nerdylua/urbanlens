@@ -33,7 +33,11 @@ Shader "UrbanLens/HoloLine"
             {
                 float fade = pow(saturate(1 - i.uv.y), _FadePow);
                 float baseEdge = exp(-i.uv.y * 18) * _BaseGlow;
-                return half4(_Color.rgb * i.color.rgb * i.color.a * (fade * 0.35 + baseEdge) * _Intensity, 1);
+                float4 vc = saturate(i.color);
+                float3 c = _Color.rgb * vc.rgb * vc.a * (fade * 0.35 + baseEdge) * _Intensity;
+                // Guard: never emit NaN or extreme HDR values (bloom would spread them across the screen).
+                c = any(isnan(c)) ? 0 : clamp(c, 0, 8);
+                return half4(c, 1);
             }
             ENDHLSL
         }

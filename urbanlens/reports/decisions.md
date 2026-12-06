@@ -654,3 +654,112 @@ views do not clip into hills. Display only.
   - The hologram is per-10 m cell by design, so edges are blocky up close.
   - The transition shows two observations, not a time series.
   - Water transitions in the change view are neutral and not quantified.
+
+## 2026-12-06 – RTX 4080 Laptop GPU session: performance and integrity on the strong GPU
+
+Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
+- **Hardware:** i9-13980HX; RTX 4080 Laptop GPU, 12 GB, driver 621.01; 16 GB RAM.
+- **Unity:** 6000.3.29f1 on Direct3D 12, rendering on the RTX (`SystemInfo.graphicsDeviceName` checked).
+- **Code:** HEAD ece0325. VSync off, `targetFrameRate` −1.
+- **Method:** LookdevRunner in Editor Play Mode, two rounds in alternating order. Every value below was re-checked
+  against the raw `stats.json` contents in the session report.
+
+### Results
+
+- **College tier at 4K (3840 × 2160), S1–S3 ≥ 30 fps target: met in all four runs.**
+  - S1 86–114, S2 80–94, S3 82–104 fps.
+  - S4, the tree close-up, is the slowest shot at 48–53 fps. Tree LOD and the College tier's mid-LOD shadows are the
+    likely cost; this wasn't profiled, because the target was met.
+- **College tier at 1600 × 900:** 64–149 fps. S4 is the lowest at 64–73.
+- **Laptop tier at 1600 × 900,** against the Iris Xe baseline:
+  - overlays off: mean 113.4 vs 33.6 fps (3.4×);
+  - overlays on: 123.2 vs 30.8 fps (4.0×).
+- **Hologram and annotation cost: below the measurement noise on this GPU.** Means across both rounds, overlays
+  off vs on:
+
+  | Configuration | Off | On |
+  |---|---|---|
+  | Laptop tier 1600 × 900 | 113.4 | 123.2 |
+  | College tier 1600 × 900 | 110.1 | 110.6 |
+  | College tier 4K | 74.6 | 92.9 |
+
+  The same configuration differs by 10–25 % between rounds, so "on" being faster is noise, not a gain.
+
+### Outliers (kept in the tables, not explained)
+
+- Laptop off r1, S3 = 8.8 fps: the first close-up after entering Play Mode.
+- 4K off r2: S5 = 22.9 and S6 = 50.4, against 81.6 and 111.5 in round 1. The GPU log shows low GPU use at that
+  moment.
+- Neither was re-run.
+
+### Integrity (College tier): all pass
+
+- **Mask fidelity:** IoU 1.00000 in all 8 checks. Lit cells: change 64,676, interior 7,174.
+- **Wipe:** pixel-exact on both sides.
+- **Map check:** ΔE76 3.53, chroma 1.034, hue −3.86°. The laptop gave 3.58, 1.035 and −4.1°; both pass criteria are
+  met.
+- So the College tier and a different GPU vendor leave the data presentation unchanged.
+
+### Problems and lessons
+
+- **The machine powered off twice** during College 4K overlays-on shoots while Armoury Crate was on **Silent**.
+  - Windows logged Kernel-Power 41 with BugcheckCode 0. There was no driver or WHEA error.
+  - After a switch to **Turbo**, with the charger connected, the whole run completed.
+  - Most likely a protective power cut on the Silent profile; not confirmed.
+- **Uncapped Play Mode left idle** drew up to 189 W and reached 88 °C, with thermal slowdown flagged.
+  - For demos, use Turbo and the charger.
+  - A frame-rate cap for interactive use is a sensible follow-up. Measurements would still run uncapped.
+- **Untitled scene on every editor start:** the fresh clone opened an Untitled scene. Open
+  `Assets/Scenes/SampleScene.unity` explicitly. Since ece0325, LookdevRunner refuses with a clear message instead of
+  throwing.
+- **Unreviewed observations:**
+  - White glow spots around the diorama edges in a top-down Play Mode view (screenshot not in the bundle).
+  - The tier read Laptop at the end, after College had been set; F9 toggles it.
+  - The interactive demo was not done.
+
+## 2026-12-06 – Fix: white glow blow-out on the College tier; lookdev captures now use the tier's MSAA
+
+### White glow spots (seen on the RTX session)
+
+- **Reproduced on the laptop:** on the College tier, on screen, from a fresh Play session, a white bloom blow-out
+  with black specks followed the ward outline.
+- **Isolated:**
+  - MSAA off → clean.
+  - Annotations off → clean.
+  - Hologram off → still broken.
+  - Ward fence off → clean.
+- **Cause:** the fence mesh had no vertex colours, but `UrbanLens/HoloLine` multiplies by vertex colour.
+  - The missing attribute is undefined, and with 4× MSAA it produced NaN or huge HDR values that bloom spread across
+    the frame.
+  - The Laptop tier (no MSAA) was not affected.
+- **Fix:**
+  - The fence mesh now has white vertex colours (`Annotations.FenceMesh`).
+  - HoloLine clamps its output to finite values in 0–8.
+- **Checked on the College tier, on screen:** top-down, hero view and wipe are all clean.
+
+### Lookdev captures now use the tier's MSAA
+
+- `LookdevRunner` rendered every shot into a texture with `antiAliasing = 1`. With a target texture, URP takes the
+  MSAA sample count from the texture.
+- **So every College-tier capture before this fix ran without the tier's 4× MSAA,** including the 2026-12-06 RTX 4K
+  figures. Those figures are therefore optimistic.
+- That is also why the glow never appeared in captures.
+- Fixes:
+  - The capture texture now uses the pipeline asset's MSAA count. `stats.json` records `"msaa"`; the laptop showed
+    College = 4 and Laptop = 1.
+  - Laptop-tier numbers are unaffected.
+- **To do:** re-measure College 4K on the RTX machine.
+
+### Harness robustness
+
+- The first shot settles for 90 frames instead of 20, to absorb shader and pipeline-state compilation after
+  entering Play Mode (the RTX session's one-off 8.8 fps reading).
+- `stats.json` also records `fps_median` and `worst_ms` per shot, so a single hitch is visible as a hitch.
+- `Begin` rejects a zero size.
+
+### Checks re-run after the fix (Laptop tier)
+
+- Mask fidelity: 8/8 IoU 1.00000.
+- Wipe: PASS on both sides.
+- Map check: ΔE76 3.58, chroma 1.038, hue −4.12°. Within the criteria; the small chroma change, from 1.035, likely
+  comes from the longer settle before the capture.

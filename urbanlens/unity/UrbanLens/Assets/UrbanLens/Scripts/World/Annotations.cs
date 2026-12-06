@@ -101,7 +101,12 @@ namespace UrbanLens.World
                 if (i > 0) { int a = (i - 1) * 2; tri.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 }); }
             }
             var m = new Mesh { name = "WardFence", hideFlags = HideFlags.DontSave };
-            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0); m.RecalculateBounds();
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            // HoloLine multiplies by vertex colour: a mesh without colours feeds it undefined values, which with
+            // MSAA (College tier) became NaN/huge pixels that bloom spread over the whole view.
+            var col = new Color32[v.Count]; for (int i = 0; i < col.Length; i++) col[i] = new Color32(255, 255, 255, 255);
+            m.SetColors(col);
+            m.RecalculateBounds();
             return m;
         }
 
