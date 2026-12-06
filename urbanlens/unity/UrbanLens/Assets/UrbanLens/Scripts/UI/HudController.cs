@@ -111,8 +111,9 @@ namespace UrbanLens.UI
             }
             markerK = Mathf.MoveTowards(markerK, target, Time.unscaledDeltaTime * 3f);
             if (timelineMarker != null) timelineMarker.anchorMin = timelineMarker.anchorMax = new Vector2(markerK, 0.5f);
-            if (Time.frameCount % 10 == 0) Refresh();
-            UpdateHover();   // lens, wipe, tour and style live outside StateChanged
+            if (Time.frameCount % 10 == 0) Refresh();   // lens, wipe, tour and style live outside StateChanged
+            UpdateHover();
+            UpdateHint();
         }
 
         public void SetVisible(bool on)
@@ -143,7 +144,7 @@ namespace UrbanLens.UI
             BuildRail();
             BuildCard();
             BuildTimeline();
-            BuildKeyStrip();
+            BuildHint();
             BuildHover();
         }
 
@@ -363,16 +364,6 @@ namespace UrbanLens.UI
             crt.anchorMin = new Vector2(0, 0); crt.anchorMax = new Vector2(1, 0); crt.pivot = new Vector2(0.5f, 0);
             crt.offsetMin = new Vector2(16, 6); crt.offsetMax = new Vector2(-16, 22);
             cap.alignment = TextAnchor.MiddleCenter;
-        }
-
-        private void BuildKeyStrip()
-        {
-            var t = Label(root.transform, "1 2 year · T transition · Y wipe · X change · L lens · H style · N labels · F1–F3 tour · Esc leave · F9 quality tier · Tab hide HUD · F10 old dashboard",
-                10, Faint);
-            var rt = t.rectTransform;
-            rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(1, 0); rt.pivot = new Vector2(0.5f, 0);
-            rt.offsetMin = new Vector2(16, 96); rt.offsetMax = new Vector2(-16, 114);
-            t.alignment = TextAnchor.MiddleCenter;
         }
 
         private void SelectTab(int i)

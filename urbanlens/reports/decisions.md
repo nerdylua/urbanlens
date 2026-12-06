@@ -966,3 +966,15 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   - Sheet: `reports/phase5_lookdev/p5_hover_A.jpg`.
 - **Test hook:** `DataLens.CursorOverride` (null in normal use) lets agent scripts place a virtual cursor; the Input
   System overwrote a simulated mouse position on the next frame.
+
+## 2026-12-06 – Phase 5.6: onboarding and chart info
+
+- **Key hint** (`UI/HudOnboarding.cs`): a glass panel over the timeline lists every key (keys in the accent colour)
+  and the mouse controls. It shows at each start, fades after the first key or click (once it has been up 1.5 s),
+  and `?` shows or hides it again. It replaces the small always-on key strip. It is shown every session rather than
+  once ever, because demos start fresh.
+- **Info (i) expanders** on all four charts: the source file and its caveat, in caveat style, hidden until
+  clicked. The flow chart's boundary figure (57,502 of 64,676, 88.9 %) is built from `change_counts.json` at run time,
+  like the rest of the card.
+- Methodology, Limitations and Accuracy were already in the card unabridged (About and Accuracy tabs, 5.3).
+- **Sheet:** `reports/phase5_lookdev/p5_onboarding.jpg` (hint at start; hint faded with the flow-chart info open).

@@ -25,7 +25,10 @@ namespace UrbanLens.UI
         private void AreaChart(Transform p)
         {
             var s = study.Stats;
-            Section(p, "Class area, 2018 and 2025 (ha, classifier)");
+            SectionInfo(p, "Class area, 2018 and 2025 (ha, classifier)",
+                "Source: stats.json areas_ha, from the per-class classifier masks (10 m cells, 0.01 ha each). The two years " +
+                "are separately classified; 2018 accuracy is unverified, and change between classifications is not " +
+                "interpreted as verified expansion.");
             double max = 0;
             foreach (LandCoverClass c in Enum.GetValues(typeof(LandCoverClass)))
                 max = Math.Max(max, Math.Max(s.AreaHa(2018, c), s.AreaHa(2025, c)));
@@ -44,7 +47,11 @@ namespace UrbanLens.UI
         /// Change flows 2018 class -> 2025 class, changed cells only, from the transition matrix in change_counts.json.
         private void FlowChart(Transform p, Dictionary<string, object> cc)
         {
-            Section(p, "Flows between classes (changed cells)");
+            SectionInfo(p, "Flows between classes (changed cells)",
+                "Source: change_counts.json (pipeline/phase4/prepare_change.py), the 2018 x 2025 class matrix, asserted " +
+                "against the published totals. " + DashboardController.Px(cc, "boundary") + " of " + DashboardController.Px(cc, "changed") +
+                " changed cells (" + DashboardController.Pct(cc, "boundary", "changed") + ") are boundary-adjacent and probable classifier " +
+                "noise. Causes are not attributed.");
             var box = new GameObject("FlowChart", typeof(RectTransform), typeof(LayoutElement));
             box.transform.SetParent(p, false);
             box.GetComponent<LayoutElement>().preferredHeight = 156;
@@ -105,7 +112,9 @@ namespace UrbanLens.UI
         private void NdwiChart(Transform p)
         {
             var s = study.Stats;
-            Section(p, "NDWI > " + s.NdwiThreshold.ToString("F1", Inv) + " mask (ha)");
+            SectionInfo(p, "NDWI > " + s.NdwiThreshold.ToString("F1", Inv) + " mask (ha)",
+                "Source: stats.json ndwi_water_ha, the NDWI mask on the dry-season Sentinel-2 composites. This is the " +
+                "canonical water change measure; classifier water is a different measurement and is not used for change.");
             double w18 = s.NdwiWaterHa(2018), w25 = s.NdwiWaterHa(2025), max = Math.Max(w18, w25);
             Bar(p, "2018", w18, max, Water, F2, 0f);
             Bar(p, "2025", w25, max, Water, F2, 0.05f);
@@ -115,7 +124,9 @@ namespace UrbanLens.UI
         private void AccuracyChart(Transform p)
         {
             var s = study.Stats;
-            Section(p, "2025 metrics (axis 0 to 1)");
+            SectionInfo(p, "2025 metrics (axis 0 to 1)",
+                "Source: stats.json accuracy_2025, the test split against ESA WorldCover 2021 labels: cross-year " +
+                "validation, not independent accuracy. 2018 has no ground truth; proxy agreement is not accuracy.");
             Bar(p, "Overall", s.Accuracy2025Overall, 1, Accent, v => (v * 100).ToString("F2", Inv) + "%", 0f, 64);
             int i = 1;
             foreach (var (cls, col) in new[] { ("Vegetation", Veg), ("Built-up", Built), ("Water", Water) })

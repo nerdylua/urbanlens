@@ -188,3 +188,25 @@ public static class Phase5HoverTest
 
     public static string Clear() { UrbanLens.World.DataLens.CursorOverride = null; return "cursor override cleared"; }
 }
+
+/// Play Mode tests for 5.6: open every visible (i) expander, and fade or show the key hint.
+public static class Phase5Onboarding
+{
+    public static string OpenInfo()
+    {
+        int n = 0;
+        foreach (var b in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None))
+        {
+            var t = b.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (t != null && t.text == "i" && b.gameObject.activeInHierarchy) { b.onClick.Invoke(); n++; }
+        }
+        return $"toggled {n} info expanders";
+    }
+
+    public static string Hint(float target)
+    {
+        var h = Object.FindFirstObjectByType<HudController>();
+        typeof(HudController).GetField("hintTarget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(h, target);
+        return "hint target " + target;
+    }
+}
