@@ -47,10 +47,10 @@ public static class Phase4Holo
         so.FindProperty("change").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "holo_change.png");
         so.FindProperty("style").enumValueIndex = 0;   // CHECK-IN 1 (2026-12-05): Glass is the default
         so.ApplyModifiedProperties();
-        var dash = Object.FindFirstObjectByType<UrbanLens.UI.DashboardController>();
-        if (dash != null)
+        var hudC = Object.FindFirstObjectByType<UrbanLens.UI.HudController>();
+        if (hudC != null)
         {
-            var ds = new SerializedObject(dash);
+            var ds = new SerializedObject(hudC);
             AssetDatabase.ImportAsset("Assets/UrbanLens/Data/change_counts.json");
             ds.FindProperty("changeCounts").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UrbanLens/Data/change_counts.json");
             ds.ApplyModifiedProperties();

@@ -35,6 +35,9 @@ slowly (measured 19 fps on S3 and 5 fps on S4 at 1600×900), so final captures w
    - `Phase4Holo.Fidelity ["college",0]`, then `python pipeline/phase4/mask_fidelity.py college`. Expect IoU 1.00000 on all 8 lines.
    - `Phase4Holo.WipeCheck ["college_all","all"]`, then `python pipeline/phase4/wipe_check.py college_all`. Expect PASS on both sides.
 10. Interactive check at 4K: press `T` (transition), `Y` (wipe, then drag), `X` (change view) and `N` (annotations), and note any stutter.
+10b. Phase 5.7, glass HUD at 4K: `unity command script run --file AgentScripts/Phase5Hud.cs --entry Phase5HudPerf.Run`
+   (HUD on vs off at S1–S6; writes `Screenshots/lookdev/p5_hud_perf.json` after about 3 minutes). Budget 2 ms.
+   Then check that the HUD text is sharp at 4K and the blur has no seams.
 11. Copy `Screenshots/lookdev/p3_college_4k/`, `p4_college_4k*/` and the cinematic back to the laptop. Screenshots are not in git.
 
 ## Results so far (RTX 4080 Laptop GPU, 2026-12-06; details in `decisions.md`)

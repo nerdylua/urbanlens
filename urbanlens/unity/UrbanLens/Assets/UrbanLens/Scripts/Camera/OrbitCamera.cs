@@ -92,7 +92,7 @@ namespace UrbanLens.Camera
             Vector2 delta = mouse.delta.ReadValue();
             bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            // A drag that starts on the dashboard must not move the camera.
+            // A drag that starts on the HUD must not move the camera.
             if (mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)
                 dragStartedOverUI = pointerOverUI;
             if (!mouse.rightButton.isPressed && !mouse.middleButton.isPressed)

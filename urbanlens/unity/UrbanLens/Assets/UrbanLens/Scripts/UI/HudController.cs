@@ -15,8 +15,8 @@ namespace UrbanLens.UI
     /// Phase 5.3 glass HUD, layout A (check-in 1): a slim control rail on the left, a tabbed results card on the
     /// right and a timeline along the bottom. Built in code like the Phase 1 dashboard and bound to the same APIs
     /// (StudyAreaManager, YearFront, HologramField, DataLens, ChangeTour, Annotations); it holds no state of its own.
-    /// Every text and number comes from the same builders as DashboardController, which stays as a hidden fallback
-    /// (F10) until the 5.7 provenance check passes. Tab hides the HUD (and its blur pass).
+    /// Every text and number comes from HudText and HudCharts; pipeline/phase5/ui_provenance.py traces each number on
+    /// screen to its source (5.7), after which the Phase 1 dashboard was removed. Tab hides the HUD (and its blur pass).
     /// </summary>
     public partial class HudController : MonoBehaviour
     {
@@ -28,7 +28,7 @@ namespace UrbanLens.UI
         [SerializeField] private Font fontSemiBold;  // titles and section heads (instead of faux bold)
         [SerializeField] private Font fontMono;      // IBM Plex Mono: number blocks, so digits line up
 
-        // Palette (hologram legend colours, as in DashboardController and Hologram.mat).
+        // Palette (hologram legend colours, as in Hologram.mat).
         private static readonly Color Ink = new(0.93f, 0.95f, 0.97f), Dim = new(0.76f, 0.80f, 0.85f), Faint = new(0.60f, 0.65f, 0.71f);
         private static readonly Color Accent = new(0.40f, 0.76f, 1f), Caveat = new(1f, 0.82f, 0.48f);
         private static readonly Color GlassTint = new(0.055f, 0.07f, 0.10f, 0.42f), ChipTint = new(1f, 1f, 1f, 0.05f), OnTint = new(0.40f, 0.76f, 1f, 0.24f);
@@ -53,7 +53,6 @@ namespace UrbanLens.UI
         private Annotations notes;
         private UrbanLensWorld world;
         private Camera.OrbitCamera orbit;
-        private Canvas legacyDashboard;
 
         public bool Visible => visible;
 
@@ -72,17 +71,25 @@ namespace UrbanLens.UI
             notes = FindFirstObjectByType<Annotations>();
             world = FindFirstObjectByType<UrbanLensWorld>();
             if (UnityEngine.Camera.main != null) orbit = UnityEngine.Camera.main.GetComponent<Camera.OrbitCamera>();
+            EnsureEventSystem();
             Build();
             study.StateChanged += Refresh;
             Refresh();
-            StartCoroutine(HideLegacy());
         }
 
-        private System.Collections.IEnumerator HideLegacy()
+        /// uGUI needs an EventSystem driven by the Input System package (not the legacy StandaloneInputModule).
+        private static void EnsureEventSystem()
         {
-            yield return null;   // DashboardController builds its canvas in its own Start
-            var go = GameObject.Find("UrbanLensCanvas");
-            if (go != null) { legacyDashboard = go.GetComponent<Canvas>(); legacyDashboard.enabled = false; }
+            var es = FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>();
+            if (es == null)
+            {
+                new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+                return;
+            }
+            var legacy = es.GetComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            if (legacy != null) Destroy(legacy);
+            if (es.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>() == null)
+                es.gameObject.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
         }
 
         private void OnDestroy()
@@ -94,11 +101,7 @@ namespace UrbanLens.UI
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.tabKey.wasPressedThisFrame) SetVisible(!visible);
-                if (kb.f10Key.wasPressedThisFrame && legacyDashboard != null) legacyDashboard.enabled = !legacyDashboard.enabled;
-            }
+            if (kb != null && kb.tabKey.wasPressedThisFrame) SetVisible(!visible);
             // Blur only while glass is on screen (lookdev runs disable the canvas).
             HudBlurFeature.Wanted = visible && canvas != null && canvas.enabled;
             if (!visible) return;
@@ -198,7 +201,7 @@ namespace UrbanLens.UI
             refreshers.Add(() => { SetText(style, holo != null ? holo.CurrentStyle.ToString() : "Style"); On(lab, notes != null && notes.Visible); });
             var ex = Label(v, "", 12, Faint);
             var slider = AddSlider(v, 1f, 5f, world != null ? world.Exaggeration : 1.5f, x => { if (world != null) world.SetExaggeration(x); });
-            refreshers.Add(() => { ex.text = "Relief ×" + DashboardController.Fmt(world != null ? world.Exaggeration : 1, "F1"); slider.SetValueWithoutNotify(world != null ? world.Exaggeration : 1); });
+            refreshers.Add(() => { ex.text = "Relief ×" + HudText.Fmt(world != null ? world.Exaggeration : 1, "F1"); slider.SetValueWithoutNotify(world != null ? world.Exaggeration : 1); });
         }
 
         // A class chip also switches the lens from change to classes (classes on demand, check-in 1).
@@ -210,7 +213,9 @@ namespace UrbanLens.UI
 
         private void Chip(Transform parent, string label, Color dot, LandCoverClass c)
         {
-            var p = Pill(parent, label, () => ClassesOn(() => study.SetLayerVisible(c, !study.GetLayer(c).IsVisible)), 26);
+            var row = HStack(parent, 6);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;   // the chip takes the free width
+            var p = Pill(row, label, () => ClassesOn(() => study.SetLayerVisible(c, !study.GetLayer(c).IsVisible)), 26);
             var t = p.GetComponentInChildren<Text>();
             t.alignment = TextAnchor.MiddleLeft;
             ((RectTransform)t.transform).offsetMin = new Vector2(26, 0);
@@ -219,6 +224,11 @@ namespace UrbanLens.UI
             drt.anchorMin = drt.anchorMax = new Vector2(0, 0.5f);
             drt.sizeDelta = new Vector2(10, 10); drt.anchoredPosition = new Vector2(14, 0);
             refreshers.Add(() => { bool on = study.GetLayer(c).IsVisible || study.CombinedVisible; On(p, on && study.Change == StudyAreaManager.ChangeView.Off); d.color = on ? dot : new Color(dot.r, dot.g, dot.b, 0.3f); });
+            // Per-class opacity (0 to 1, as the Phase 1 dashboard), on the chip's row: HologramField scales the class by it.
+            var op = AddSlider(row, 0f, 1f, study.GetLayer(c).Opacity, x => study.SetLayerOpacity(c, x));
+            op.gameObject.name = "Opacity";
+            var ole = op.GetComponent<LayoutElement>(); ole.preferredWidth = 52; ole.flexibleWidth = 0;
+            refreshers.Add(() => op.SetValueWithoutNotify(study.GetLayer(c).Opacity));
         }
 
         private void BuildCard()
@@ -247,11 +257,11 @@ namespace UrbanLens.UI
                 Label(p, "Land-cover change 2018 → 2025", 17, Ink, FontStyle.Bold);
                 Label(p, s.StudyArea + ", Bengaluru, Karnataka, India", 13, Dim);
                 Label(p, "Grid " + s.GridCols + " x " + s.GridRows + " px at 10 m, " + s.Crs + ". Bounding box " +
-                         DashboardController.Fmt(s.WidthM / 1000.0, "F2") + " km x " + DashboardController.Fmt(s.HeightM / 1000.0, "F2") +
+                         HudText.Fmt(s.WidthM / 1000.0, "F2") + " km x " + HudText.Fmt(s.HeightM / 1000.0, "F2") +
                          " km. Scene units: 1 unit = 1 m.", 12, Faint);
                 AreaChart(p);
                 Section(p, "Area statistics (hectares, classifier)");
-                Mono(Label(p, DashboardController.BuildAreaStats(s), 13, Ink));
+                Mono(Label(p, HudText.BuildAreaStats(s), 13, Ink));
                 Section(p, "Legend");
                 Legend(p, Veg, "Vegetation (classifier mask)");
                 Legend(p, Built, "Built-up (classifier mask)");
@@ -264,14 +274,14 @@ namespace UrbanLens.UI
             Page(card.transform, p =>
             {
                 Label(p, "Change between the two classifications", 17, Ink, FontStyle.Bold);
-                Legend(p, V2B, "Vegetation to built-up: " + DashboardController.Px(cc, "veg_to_built") + " cells (" + DashboardController.Px(cc, "veg_to_built_interior") + " interior)");
-                Legend(p, B2V, "Built-up to vegetation: " + DashboardController.Px(cc, "built_to_veg") + " cells (" + DashboardController.Px(cc, "built_to_veg_interior") + " interior)");
-                Legend(p, Other, "Other change involving the water class: " + DashboardController.Px(cc, "other_involving_water") + " cells (not quantified; water change is reported from NDWI)");
+                Legend(p, V2B, "Vegetation to built-up: " + HudText.Px(cc, "veg_to_built") + " cells (" + HudText.Px(cc, "veg_to_built_interior") + " interior)");
+                Legend(p, B2V, "Built-up to vegetation: " + HudText.Px(cc, "built_to_veg") + " cells (" + HudText.Px(cc, "built_to_veg_interior") + " interior)");
+                Legend(p, Other, "Other change involving the water class: " + HudText.Px(cc, "other_involving_water") + " cells (not quantified; water change is reported from NDWI)");
                 FlowChart(p, cc);
                 CaveatText(p, "Per-pixel class differences between two separately classified years, detected between dry-season composites. " +
-                    DashboardController.Px(cc, "boundary") + " of " + DashboardController.Px(cc, "changed") + " changed cells (" +
-                    DashboardController.Pct(cc, "boundary", "changed") + ") lie next to a class boundary in either year and are probable classifier noise; " +
-                    "they are drawn dimmed and hatched. Interior only shows the " + DashboardController.Px(cc, "interior") +
+                    HudText.Px(cc, "boundary") + " of " + HudText.Px(cc, "changed") + " changed cells (" +
+                    HudText.Pct(cc, "boundary", "changed") + ") lie next to a class boundary in either year and are probable classifier noise; " +
+                    "they are drawn dimmed and hatched. Interior only shows the " + HudText.Px(cc, "interior") +
                     " cells away from any boundary. 2018 accuracy is unverified. Causes are not attributed.");
                 var st = Label(p, "", 13, Dim, FontStyle.Italic);
                 refreshers.Add(() => st.text = study.Change == StudyAreaManager.ChangeView.Off ? "Change view off: layers show the selected year."
@@ -291,25 +301,27 @@ namespace UrbanLens.UI
             {
                 Label(p, "Surface water (NDWI mask, canonical change measure)", 17, Ink, FontStyle.Bold);
                 NdwiChart(p);
-                Mono(Label(p, DashboardController.BuildWaterStats(s), 13, Ink));
+                Mono(Label(p, HudText.BuildWaterStats(s), 13, Ink));
                 CaveatText(p, "Classifier water and NDWI water are different measurements and are reported separately. Change is reported from the NDWI mask.");
             });
             Page(card.transform, p =>
             {
                 Label(p, "Accuracy and validation", 17, Ink, FontStyle.Bold);
                 AccuracyChart(p);
-                Label(p, DashboardController.BuildAccuracy(s), 14, Ink);
+                Label(p, HudText.BuildAccuracy(s), 14, Ink);
                 CaveatText(p, "2025 validated against 2021 labels; 2018 unverified.");
             });
             Page(card.transform, p =>
             {
                 Section(p, "Methodology");
-                Label(p, DashboardController.Methodology, 13, Ink);
+                Label(p, HudText.Methodology, 13, Ink);
                 Section(p, "Limitations");
-                Label(p, DashboardController.Limitations, 13, Ink);
+                Label(p, HudText.Limitations, 13, Ink);
+                var roads = Label(p, "", 13, Ink);
+                refreshers.Add(() => roads.text = HudText.RoadsNote());
                 Section(p, "Terrain");
                 var tn = Label(p, "", 13, Ink);
-                refreshers.Add(() => tn.text = DashboardController.TerrainNote(world));
+                refreshers.Add(() => tn.text = HudText.TerrainNote(world));
                 Section(p, "Camera controls");
                 Label(p, "Right-drag: orbit   Middle-drag: pan   Scroll: zoom   R: reset view", 13, Ink);
             }, scroll: true);

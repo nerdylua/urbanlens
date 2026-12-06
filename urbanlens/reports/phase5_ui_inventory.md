@@ -109,4 +109,12 @@ buildings. Source: the runtime log of `RoadNetwork` (`LastNewM`, `LastTotalM`).
 ## Where each item lives in the HUD (5.3 first build)
 - Rail: year, data lens, change view, class chips (V B W C), style (H), labels (N), reset (R), relief slider.
 - Card: Overview (header, grid line, area statistics, legend, year status), Change (change legend, boundary caveat, change status, tour), Water (NDWI), Accuracy, About (methodology, limitations, terrain note, camera help).
-- Timeline: 2018 and 2025, transition (T), wipe (Y), no-intermediate-data caption. Key strip: every key, including F9 (quality tier) and F10 (old dashboard).
+- Timeline: 2018 and 2025, transition (T), wipe (Y), no-intermediate-data caption. Key strip: every key, including F9 (quality tier). (F10, the old dashboard, was removed in 5.7.)
+
+## 5.7 result
+- `pipeline/phase5/ui_provenance.py` passes: every number on the HUD traces to a source value, a listed derivation or a
+  listed runtime value, and every sentence of the dashboard (frozen in `pipeline/phase5/dashboard_texts.json`) is on
+  the HUD or in the reworded list.
+- Two inventory items had been dropped in the 5.3 build and are back: the per-class opacity sliders (rail, under each
+  class chip) and the 9th limitation on roads (About tab).
+- `DashboardController` was then removed; its text builders live on in `Scripts/UI/HudText.cs`.

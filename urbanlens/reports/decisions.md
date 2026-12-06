@@ -978,3 +978,46 @@ Run by a separate Claude Code session on an ASUS ROG Strix G814JZ.
   like the rest of the card.
 - Methodology, Limitations and Accuracy were already in the card unabridged (About and Accuracy tabs, 5.3).
 - **Sheet:** `reports/phase5_lookdev/p5_onboarding.jpg` (hint at start; hint faded with the flow-chart info open).
+
+## 2026-12-06 – Phase 5.7: UI provenance, dashboard removed, checks
+
+- **UI provenance check** (`pipeline/phase5/ui_provenance.py`, PASS):
+  - Input: `AgentScripts/Phase5Ui.Dump` writes every visible HUD text at rest (charts settled, (i) expanders open,
+    key hint up) for 2 states (2025 + all change; 2018 + interior only) × 5 tabs.
+  - Every number must match a source value from `stats.json`, `change_counts.json`, `ward_bounds.json` or
+    `tour_stops.json`, in a format the UI uses (0–4 decimals, thousands separators, % from a fraction).
+  - Otherwise it must come from a listed derivation (area change and %, NDWI net change and %, classified pixel
+    totals, boundary share, bounding box km) or be a listed runtime value (DEM 735–942 m, exaggeration ×1.5, road km
+    47.7 of 1,589.9). Labels such as years, product names, F-keys and fixed resolutions are listed with reasons.
+  - Result: 188 numbers (144 source, 24 derived, 20 runtime), 0 unmatched.
+  - Inventory: every sentence of the Phase 1 dashboard (48 texts, frozen in `pipeline/phase5/dashboard_texts.json`)
+    is on the HUD or in a short reworded list that says where it went (for example the "Keyboard:" lines went to
+    the key hint).
+  - Negative test: a dump with one value changed (1932.42 → 1932.43) and an invented sentence fails on both.
+  - Rounding note: C# formats 0.7565 as "0.757" (half away from zero on the shortest decimal form). The checker
+    accepts that form as well as Python's.
+- **Two inventory items had been dropped in 5.3 and are restored:**
+  - Per-class opacity sliders (0–1, as before), on each class chip's row in the rail. `HologramField` scales each
+    class by the layer opacity, so the control was live.
+  - The 9th limitation from the 5.0 inventory (roads hidden in 2018, 47.7 of 1,589.9 km, by the classification rule),
+    on the About tab, with the lengths `RoadNetwork` measures at load.
+- **Phase 1 dashboard removed:** `DashboardController` was taken out of the scene, then deleted (`git rm`). Its text
+  builders moved verbatim to `UI/HudText.cs`. The HUD now makes its own EventSystem (Input System UI module). `F10`
+  is gone from the key hint. The agent setup scripts wire `change_counts.json` to the HUD directly.
+  A pointer raycast through the EventSystem reaches the right HUD buttons.
+- **Checks after removal:**
+  - Mask fidelity 8/8 IoU 1.00000 (`p5_ui`; change 64,676 lit, interior 7,174).
+  - Wipe check PASS (west = 2018, east = 2025, mean |diff| 0.000).
+  - Map check unchanged: ΔE76 3.58, chroma ratio 1.038, hue −4.1°.
+- **HUD cost, Laptop tier**, at S1–S6:
+  - The first runs alternated on, off, on, off. They charged warm-up after each camera move to the HUD: S1's first
+    "on" sample was 43.1 ms and 39.7 ms.
+  - The runner now settles 120 frames at each view and measures on, off, off, on (ABBA), so drift cancels.
+  - Result: S1 +1.9, S2 +1.4, S3 +0.3, S4 +0.4, S5 −1.4, S6 +0.8 ms. All are within the 2 ms budget; S1 is close
+    to it.
+  - Measured before the opacity sliders and the roads line were added (three small sliders and one text).
+  - 4K on the college GPU is on the checklist (10b).
+- **Sheet:** `reports/phase5_lookdev/p5_00_hud_review.jpg` (Overview tab with the rail, About tab with the roads
+  bullet, and the check results).
+  - The plan named a "dashboard vs HUD" sheet. The dashboard was deleted before it was captured as an image, so
+    its record is the frozen text inventory and git history (commit b237b7f and earlier).

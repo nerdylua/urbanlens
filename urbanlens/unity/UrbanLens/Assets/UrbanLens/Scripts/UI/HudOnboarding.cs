@@ -23,7 +23,7 @@ namespace UrbanLens.UI
             const string k = "<color=#66C2FF>", e = "</color>";
             var t = Label(p.transform,
                 $"{k}1{e} {k}2{e} year   {k}T{e} transition   {k}Y{e} wipe   {k}X{e} change   {k}L{e} lens (click pins)   {k}F1–F3{e} tour   {k}Esc{e} leave\n" +
-                $"{k}V B W C{e} classes   {k}H{e} style   {k}N{e} labels   {k}R{e} reset   {k}Tab{e} hide HUD   {k}F9{e} quality tier   {k}F10{e} old dashboard   {k}?{e} this help\n" +
+                $"{k}V B W C{e} classes   {k}H{e} style   {k}N{e} labels   {k}R{e} reset   {k}Tab{e} hide HUD   {k}F9{e} quality tier   {k}?{e} this help\n" +
                 "Right-drag orbit · middle-drag pan · scroll zoom", 13, Dim);
             t.supportRichText = true;
             t.alignment = TextAnchor.MiddleCenter;

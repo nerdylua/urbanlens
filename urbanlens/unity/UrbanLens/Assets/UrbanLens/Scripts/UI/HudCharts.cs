@@ -35,7 +35,7 @@ namespace UrbanLens.UI
             int i = 0;
             foreach (var (c, col) in new[] { (LandCoverClass.Vegetation, Veg), (LandCoverClass.BuiltUp, Built), (LandCoverClass.Water, Water) })
             {
-                Label(p, DashboardController.ClassName(c), 12, Dim);
+                Label(p, HudText.ClassName(c), 12, Dim);
                 var b18 = Bar(p, "2018", s.AreaHa(2018, c), max, col, F2, 0.06f * i);
                 var b25 = Bar(p, "2025", s.AreaHa(2025, c), max, col, F2, 0.06f * i + 0.03f);
                 refreshers.Add(() => { Solid(b18, col, study.Year == Year.Y2018); Solid(b25, col, study.Year == Year.Y2025); });
@@ -49,8 +49,8 @@ namespace UrbanLens.UI
         {
             SectionInfo(p, "Flows between classes (changed cells)",
                 "Source: change_counts.json (pipeline/phase4/prepare_change.py), the 2018 x 2025 class matrix, asserted " +
-                "against the published totals. " + DashboardController.Px(cc, "boundary") + " of " + DashboardController.Px(cc, "changed") +
-                " changed cells (" + DashboardController.Pct(cc, "boundary", "changed") + ") are boundary-adjacent and probable classifier " +
+                "against the published totals. " + HudText.Px(cc, "boundary") + " of " + HudText.Px(cc, "changed") +
+                " changed cells (" + HudText.Pct(cc, "boundary", "changed") + ") are boundary-adjacent and probable classifier " +
                 "noise. Causes are not attributed.");
             var box = new GameObject("FlowChart", typeof(RectTransform), typeof(LayoutElement));
             box.transform.SetParent(p, false);
@@ -100,8 +100,8 @@ namespace UrbanLens.UI
             foreach (var f in g.Flows)
             {
                 string k = $"m_{key[f.From]}_{key[f.To]}";
-                sb.Append((names[f.From] + " → " + names[f.To]).PadRight(22)).Append(DashboardController.Px(cc, k).PadLeft(7))
-                  .Append(DashboardController.Px(cc, k + "_interior").PadLeft(11)).Append('\n');
+                sb.Append((names[f.From] + " → " + names[f.To]).PadRight(22)).Append(HudText.Px(cc, k).PadLeft(7))
+                  .Append(HudText.Px(cc, k + "_interior").PadLeft(11)).Append('\n');
             }
             table.text = sb.ToString().TrimEnd();
             Label(p, "Ribbon width is the number of 10 m cells, on one scale. Solid: interior cells; faint: boundary-adjacent " +

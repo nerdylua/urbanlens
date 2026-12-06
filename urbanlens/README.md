@@ -34,7 +34,7 @@ urbanlens/
       Core/          StudyAreaManager, LandCoverLayer, OverlayLayerController, ElevationRelief (legacy)
       World/         UrbanLensWorld, GeoTerrain, BuildingField, RoadNetwork (real-data 3D scene)
       Data/          UrbanLensStats (typed read of stats.json and ward_bounds.json), MiniJson
-      UI/            DashboardController (runtime uGUI dashboard)
+      UI/            HudController (glass HUD: rail, tabbed card, timeline), HudCharts, HudText, HudHover, HudOnboarding
       Camera/        OrbitCamera (orbit, pan, zoom, reset)
       Editor/        RenderQueueEnforcer (editor-time material render queues)
     Assets/Scenes/SampleScene.unity   Main scene (the UrbanLens scene)
@@ -48,8 +48,8 @@ urbanlens/
 2. Each land-cover class is a `LandCoverLayer` on its own quad. Each layer holds 2018 and 2025
    masks and writes textures through a `MaterialPropertyBlock`, so shared material assets are not changed at runtime.
 3. `OverlayLayerController` drives the combined overlay, which shows all classes in one image.
-4. `DashboardController` builds the UI at runtime from the same manager and refreshes on every state change.
-5. `OrbitCamera` handles camera input and ignores drags or scrolls that start over the dashboard.
+4. `HudController` builds the glass HUD at runtime from the same manager and refreshes on every state change.
+5. `OrbitCamera` handles camera input and ignores drags or scrolls that start over the HUD.
 
 ### Render order
 
@@ -131,10 +131,20 @@ While the combined overlay is on, individual toggles do not show layers; turning
 - Scroll: zoom
 - Reset view button, or key `R`
 
-Drags and scrolls that start over the dashboard do not move the camera.
+Drags and scrolls that start over the HUD do not move the camera.
 
-**Dashboard:** year status, layer controls, legend, area statistics, NDWI water statistics,
-accuracy and validation, methodology, limitations, and terrain status.
+**Glass HUD (Phase 5):** a frosted-glass interface over the model (backdrop blur, IBM Plex fonts).
+- Left rail: year, data lens (`L`, `-` `=`), change view (`X`), class chips with opacity sliders (`V` `B` `W` `C`),
+  style (`H`), labels (`N`), reset (`R`) and the relief slider.
+- Right card, five tabs: Overview (class areas chart and statistics, legend), Change (flows between classes, change
+  tour `F1`–`F3`), Water (NDWI), Accuracy (2025 metrics and caveats), About (methodology, limitations, terrain,
+  camera). Each chart has an (i) expander with its source file and caveat.
+- Bottom: timeline with transition (`T`) and wipe (`Y`), and a key hint that fades after the first input (`?` brings
+  it back). `Tab` hides the HUD. Hovering the hologram shows the cell's classes in 2018 and 2025.
+- Every number on screen traces to a source file: `pipeline/phase5/ui_provenance.py` checks the HUD's text dump
+  (`AgentScripts/Phase5Ui.cs`) against `stats.json`, `change_counts.json`, `ward_bounds.json` and `tour_stops.json`.
+  The Phase 1 dashboard was removed in 5.7 after this check passed. Review sheet:
+  `reports/phase5_lookdev/p5_00_hud_review.jpg`.
 
 **Terrain:** the 3D world (`UrbanLensWorld`) is built at load time from real data in `Assets/UrbanLens/Data/Phase2`:
 Copernicus DEM terrain, Sentinel-2 true colour, Overture buildings and roads (1 Unity unit = 1 m). The exaggeration
@@ -171,13 +181,13 @@ the pipeline configuration. Google Earth Engine authentication is required for t
 
 ## Demonstration
 
-1. Open `SampleScene` and press Play. The dashboard appears on the left and the study area is centred.
+1. Open `SampleScene` and press Play. The glass HUD appears (rail left, card right) and the study area is centred.
 2. Confirm the title reads "BBMP Ward 35 (Hemmigepura)" and the grid and bounding box are shown.
-3. Click **2018**, then **2025**. The layers change and the year status line updates.
-4. Turn off Built-up and Water. Turn on the **Combined overlay**. The three individual layers disappear.
-5. Turn the combined overlay off. The previous layer visibility returns.
+3. Click **2018**, then **2025**. The layers change and the year status line on the Overview tab updates.
+4. Turn off Built-up and Water. Click **All classes**. The three individual layers give way to the combined overlay.
+5. Click **All classes** again. The previous layer visibility returns.
 6. Drag with the right mouse button to orbit, the middle button to pan, and scroll to zoom. Press **Reset view**.
-7. Scroll the dashboard. Check the statistics and the accuracy caveats.
+7. Go through the card tabs. Check the statistics, the (i) source notes and the accuracy caveats.
 
 ## AR status
 

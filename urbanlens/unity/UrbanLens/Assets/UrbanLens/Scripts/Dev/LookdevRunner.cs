@@ -80,7 +80,7 @@ namespace UrbanLens.Dev
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "lookdev", shotTag));
             Directory.CreateDirectory(dir);
 
-            // Hide the UI for the shots; restore only the canvases that were on (the old dashboard stays hidden).
+            // Hide the UI for the shots; restore only the canvases that were on.
             var canvases = System.Array.FindAll(FindObjectsByType<Canvas>(FindObjectsSortMode.None), c => c.enabled);
             foreach (var c in canvases) c.enabled = false;
             RenderTexture rt = null;

@@ -8,7 +8,7 @@ namespace UrbanLens.World
     /// Phase 4.1: draws the classification layers as one hologram projected just above the terrain
     /// (UrbanLens/Hologram, one draped mesh, one class-packed texture per year from pipeline/phase4/prepare_holo.py).
     /// State comes from StudyAreaManager (year, per-class visibility and opacity, combined overlay), so the
-    /// dashboard and hotkeys keep working; the old per-class quads are kept as state holders but not drawn.
+    /// HUD and hotkeys keep working; the old per-class quads are kept as state holders but not drawn.
     /// H cycles the styling (glass / scan / pixel). Play Mode only; generated objects are not saved.
     /// </summary>
     public class HologramField : MonoBehaviour

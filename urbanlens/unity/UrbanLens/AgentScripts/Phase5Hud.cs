@@ -56,12 +56,12 @@ public static class Phase5Hud
         }
         AssetDatabase.SaveAssets();
 
-        var dash = Object.FindFirstObjectByType<DashboardController>();
-        var host = dash != null ? dash.gameObject : Object.FindFirstObjectByType<StudyAreaManager>().gameObject;
+        var existing = Object.FindFirstObjectByType<HudController>();
+        var host = existing != null ? existing.gameObject : Object.FindFirstObjectByType<StudyAreaManager>().gameObject;
         var hud = host.GetComponent<HudController>() ?? host.AddComponent<HudController>();
         var hso = new SerializedObject(hud);
         hso.FindProperty("study").objectReferenceValue = Object.FindFirstObjectByType<StudyAreaManager>();
-        if (dash != null) hso.FindProperty("changeCounts").objectReferenceValue = new SerializedObject(dash).FindProperty("changeCounts").objectReferenceValue;
+        hso.FindProperty("changeCounts").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/UrbanLens/Data/change_counts.json");
         hso.FindProperty("glassMaterial").objectReferenceValue = glass;
         foreach (var (prop, file) in new[] { ("font", "IBMPlexSans-Medium"), ("fontRegular", "IBMPlexSans-Regular"),
                                              ("fontSemiBold", "IBMPlexSans-SemiBold"), ("fontMono", "IBMPlexMono-Regular") })
@@ -101,7 +101,7 @@ public static class Phase5Hud
     }
 }
 
-/// Play Mode: HUD on vs off frame times, interleaved (on, off, on, off) at S1 and S2. Writes
+/// Play Mode: HUD on vs off frame times, interleaved (on, off, off, on) at S1-S6, after a settle at each view. Writes
 /// Screenshots/lookdev/p5_hud_perf.json when done.
 public static class Phase5HudPerf
 {
@@ -120,16 +120,23 @@ public class HudPerfRunner : MonoBehaviour
         var hud = FindFirstObjectByType<HudController>();
         var orbit = UnityEngine.Camera.main.GetComponent<UrbanLens.Camera.OrbitCamera>();
         var sb = new System.Text.StringBuilder("{\n");
-        var shots = new[] { ("S1", 20f, 32f, 10500f, Vector2.zero), ("S2", 30f, 30f, 1800f, new Vector2(2500, -500)) };
+        // LookdevRunner's S1-S6 views (5.7: all six, after the old dashboard was removed).
+        var shots = new[] { ("S1", 20f, 32f, 10500f, Vector2.zero), ("S2", 30f, 30f, 1800f, new Vector2(2500, -500)),
+                            ("S3", 45f, 20f, 180f, new Vector2(3755, -705)), ("S4", 200f, 12f, 90f, new Vector2(-935, 2555)),
+                            ("S5", 60f, 32f, 900f, new Vector2(-2538, 1171)), ("S6", 0f, 89.9f, 8600f, Vector2.zero) };
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         for (int s = 0; s < shots.Length; s++)
         {
             var (id, yaw, pitch, dist, pan) = shots[s];
             orbit.SetView(yaw, pitch, dist, pan);
+            hud.SetVisible(true);
+            for (int f = 0; f < 120; f++) yield return null;   // settle after the view change (streaming, shaders)
             float[] on = new float[2], off = new float[2];
+            // ABBA order (on, off, off, on), so a drift during the measurement cancels in the means.
             for (int rep = 0; rep < 2; rep++)
-                for (int state = 0; state < 2; state++)
+                for (int k = 0; k < 2; k++)
                 {
+                    int state = rep == 0 ? k : 1 - k;
                     hud.SetVisible(state == 0);
                     for (int f = 0; f < 40; f++) yield return null;
                     var dts = new float[150];
