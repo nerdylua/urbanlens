@@ -47,7 +47,6 @@ urbanlens/
       Camera/        OrbitCamera (orbit, pan, zoom, reset)
       Editor/        RenderQueueEnforcer (editor-time material render queues)
     Assets/Scenes/SampleScene.unity   Main scene (the UrbanLens scene)
-  backend/           FastAPI (not used by the desktop visualisation)
   reports/           Metrics, figures and the methodology decisions log
 ```
 
