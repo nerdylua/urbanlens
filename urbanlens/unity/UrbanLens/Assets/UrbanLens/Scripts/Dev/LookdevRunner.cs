@@ -43,13 +43,34 @@ namespace UrbanLens.Dev
         public static string Begin(string tag, int width = 1600, int height = 900, string only = null)
         {
             if (!Application.isPlaying) return "error: enter Play Mode first";
-            if (Running) return "error: already running";
+            if (Running) return "error: already running (Lookdev.Reset clears a stuck run)";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
+            var cam = UnityEngine.Camera.main;
+            if (cam == null) return $"error: no Main Camera in scene '{scene}'. Open Assets/Scenes/SampleScene.unity";
+            if (cam.GetComponent<OrbitCamera>() == null)
+                return $"error: Main Camera in scene '{scene}' has no OrbitCamera. Open Assets/Scenes/SampleScene.unity " +
+                       "(a fresh clone may open an Untitled scene) and check the console for compile errors";
             var go = new GameObject("LookdevRunner") { hideFlags = HideFlags.DontSave };
             var r = go.AddComponent<LookdevRunner>();
             r.shotTag = tag; r.width = width; r.height = height; r.only = only;
             Running = true; LastOutput = null;
             return "started " + tag;
         }
+
+        /// Clears a stuck run: destroys leftover runner objects and resets the flags. The project disables domain
+        /// reload on entering Play Mode, so statics survive between play sessions.
+        public static string ResetState()
+        {
+            int n = 0;
+            foreach (var r in Resources.FindObjectsOfTypeAll<LookdevRunner>())
+                if (r != null) { n++; if (Application.isPlaying) Destroy(r.gameObject); else DestroyImmediate(r.gameObject); }
+            Running = false; LastOutput = null;
+            return $"reset: removed {n} runner(s)";
+        }
+
+        // Domain reload is off (EditorSettings), so reset the statics at the start of every play session.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { Running = false; LastOutput = null; }
 
         private IEnumerator Start()
         {
@@ -60,10 +81,13 @@ namespace UrbanLens.Dev
 
             var canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
             foreach (var c in canvases) c.enabled = false;
-
+            RenderTexture rt = null;
+            bool ok = false;
+            try
+            {
             var json = new StringBuilder("{\n  \"tag\": \"" + shotTag + "\",\n  \"quality\": \"" +
                 QualitySettings.names[QualitySettings.GetQualityLevel()] + "\",\n  \"resolution\": \"" + width + "x" + height + "\",\n  \"shots\": [\n");
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
             var list = new System.Collections.Generic.List<Shot>();
             foreach (var sh in Shots)
                 if (string.IsNullOrEmpty(only) || System.Array.IndexOf(only.Split(','), sh.Id) >= 0) list.Add(sh);
@@ -102,13 +126,20 @@ namespace UrbanLens.Dev
                 cam.targetTexture = null;
                 json.Append($"    {{\"id\": \"{s.Id}\", \"label\": \"{s.Label}\", \"fps\": {fps.ToString("F1", inv)}, \"corners\": [{corners}]}}{(i < list.Count - 1 ? "," : "")}\n");
             }
-            rt.Release(); Destroy(rt);
             json.Append("  ]\n}\n");
             File.WriteAllText(Path.Combine(dir, "stats.json"), json.ToString());
-
-            foreach (var c in canvases) if (c != null) c.enabled = true;
-            LastOutput = dir; Running = false;
-            Destroy(gameObject);
+            ok = true;
+            }
+            finally
+            {
+                // Runs on success and when a shot throws, so a failure never leaves Running stuck.
+                if (cam != null) cam.targetTexture = null;
+                if (rt != null) { rt.Release(); Destroy(rt); }
+                foreach (var c in canvases) if (c != null) c.enabled = true;
+                LastOutput = ok ? dir : "error: shoot failed, see the Unity console";
+                Running = false;
+                Destroy(gameObject);
+            }
         }
 
         private void OnDestroy() { Running = false; }

@@ -78,6 +78,9 @@ public static class Lookdev
         return "tuned " + pr.name;
     }
 
+    /// Clears a stuck run (leftover runner object, Running flag).
+    public static string Reset() => UrbanLens.Dev.LookdevRunner.ResetState();
+
     public static string Status() =>
         UrbanLens.Dev.LookdevRunner.Running ? "running" : "done: " + UrbanLens.Dev.LookdevRunner.LastOutput;
 }
